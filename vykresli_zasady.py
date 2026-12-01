@@ -52,6 +52,8 @@ ZDROJE_MIGRACE = Path("db") / "migrace" / "0910_zdroje.sql"
 CHYBY_MIGRACE = Path("db") / "migrace" / "0930_chyby_stranek.sql"
 # Why customers leave, counted (batch D2, functions/api/odchod.js).
 ODCHODY_MIGRACE = Path("db") / "migrace" / "0960_odchody.sql"
+# The trial a deleted account already used (functions/api/ucet/smazat.js).
+ZKUSEBNI_MIGRACE = Path("db") / "migrace" / "0970_zkusebni_po_smazani.sql"
 POSTUP = Path("POSTUP_PRI_INCIDENTU.md")
 
 _HLAVICKA = "GENEROVANÝ SOUBOR — neupravuj ručně. Zdroj: data-manifest.json, generátor: vykresli_zasady.py."
@@ -91,6 +93,10 @@ _ZPRACOVATELE_SIDLO = {
     # only learn that a purchase exists and until when it is paid.
     "Google Play": ("Google Ireland Limited / Google Commerce Limited", "Irsko", "EU"),
     "Anthropic": ("Anthropic, PBC", "USA", "USA"),
+    # The AI helper (SimteGen's AI module) — only in products that have it;
+    # the module puts the entries into the manifest. Processing in the EU.
+    "Amazon Web Services": ("Amazon Web Services EMEA SARL", "Lucembursko", "EU"),
+    "Mistral AI": ("Mistral AI SAS", "Francie", "EU"),
 }
 
 # Every product of the memory template has the report form, and every
@@ -117,6 +123,23 @@ def _sluzby(manifest: dict) -> list[dict]:
     if not any(s.get("nazev") == _ANTHROPIC["nazev"] for s in sluzby):
         sluzby.append(_ANTHROPIC)
     return sluzby
+
+
+# The AI helper in the processing agreement: the lawyer's answer of
+# 29. 11. 2026 — special categories are excluded outright from what goes to
+# the model, and the helper only processes what users put in themselves.
+_DPA_AI = """
+  <p><strong>Pomocník AI.</strong> Zapne-li ho správce (administrátor účtu), zpracuje
+  pomocník jen text, který k návrhu uživatel sám vloží nebo vybere, a jen k vytvoření
+  návrhu, který uživatel potvrdí; text se po zpracování neukládá. Do pomocníka AI správce
+  nevkládá zvláštní kategorie údajů podle čl. 9 GDPR ani údaje podle čl. 10 GDPR —
+  pro ně pomocník určen není a správce za jejich vložení odpovídá.</p>"""
+
+
+def _ai(manifest: dict) -> bool:
+    """Does the product have the AI helper (SimteGen's AI module)? The
+    module declares its entities, so the manifest says it once."""
+    return any(isinstance(u, dict) and u.get("entita") == "ai_ucty" for u in manifest.get("ukladame") or [])
 
 
 def _play(manifest: dict) -> bool:
@@ -284,8 +307,13 @@ def _radky_sluzby(manifest: dict) -> str:
     for s in _sluzby(manifest):
         plny, _, kde, dpa = _zpracovatel_radek(s)
         odkaz = f' (<a href="{_esc(dpa)}">zpracovatelská smlouva</a>)' if dpa else ""
-        kde_txt = f" ({_esc(kde)})" if kde else ""
-        rows.append(f"    <li><strong>{_esc(plny)}</strong> — {_esc(s.get('ucel', ''))}{kde_txt}{odkaz}</li>")
+        # The location only when the purpose does not say it already — the
+        # template's own Cloudflare purpose names the EU instance, and the
+        # policy printed it twice (lawyer's review 29. 11. 2026).
+        ucel = str(s.get("ucel", ""))
+        uz_tam = kde and (kde in ucel or ("primární instance" in kde and "primární instance" in ucel))
+        kde_txt = f" ({_esc(kde)})" if kde and not uz_tam else ""
+        rows.append(f"    <li><strong>{_esc(plny)}</strong> — {_esc(ucel)}{kde_txt}{odkaz}</li>")
     return "\n".join(rows)
 
 
@@ -348,6 +376,17 @@ def _ukladame(manifest: dict) -> list[dict]:
             "zaklad_cl": "čl. 6/1/f — oprávněný zájem",
             "subjekty": "zákazníci",
             "retence": "souhrnné počty bez osobních údajů",
+        })
+    if ZKUSEBNI_MIGRACE.exists():
+        rows.append({
+            "entita": "využitá zkušební doba",
+            "ucel": "aby smazání účtu a nové přihlášení nedávalo novou zkušební dobu zdarma",
+            "pole": "po smazání účtu jen otisk vaší e-mailové adresy (ne adresa samotná) a datum, kdy účet "
+                    "vznikl. Založíte-li si účet znovu, zkušební doba pokračuje tam, kde skončila.",
+            "zaklad": "oprávněný zájem — ochrana zkušební doby před zneužitím",
+            "zaklad_cl": "čl. 6/1/f — oprávněný zájem",
+            "subjekty": "bývalí zákazníci",
+            "retence": "12 měsíců od smazání účtu",
         })
     rows.append({
         "entita": "provozní a bezpečnostní logy",
@@ -915,7 +954,7 @@ def vykresli_dpa(manifest: dict) -> str:
   čl. 9 GDPR (údaje o zdravotním stavu, biometrické údaje apod.) ani údajů o rozsudcích
   v trestních věcech podle čl. 10 GDPR. Vloží-li je správce přesto, činí tak na vlastní
   odpovědnost a je povinen o tom zpracovatele předem informovat, aby bylo možné posoudit
-  přiměřenost zabezpečení.</p>
+  přiměřenost zabezpečení.</p>{_DPA_AI if _ai(manifest) else ""}
 
   <h2>3. Pokyny správce</h2>
   <p>Zpracovatel zpracovává údaje jen na doložené pokyny správce; pokynem je užívání služby
@@ -1424,6 +1463,8 @@ _EN_ZAKLAD = {
                                                          "promotion works",
     "oprávněný zájem — funkční a bezpečná služba": "legitimate interest — a working and secure service",
     "oprávněný zájem — zlepšování služby": "legitimate interest — improving the service",
+    "oprávněný zájem — ochrana zkušební doby před zneužitím": "legitimate interest — protecting the free trial "
+                                                              "from abuse",
     "oprávněný zájem — provoz a zabezpečení služby": "legitimate interest — running and securing the service",
     "plnění právní povinnosti (zákon o účetnictví, zákon o DPH)": "compliance with a legal obligation "
                                                                   "(Accounting Act, VAT Act)",
@@ -1439,6 +1480,7 @@ _EN_CAS_FRAZE = (
     ("vedeno mimo aplikaci", "kept outside the app"),
     ("souhrnné počty bez osobních údajů", "aggregate counts without personal data"),
     ("od posledního použití", "from the last use"),
+    ("od smazání účtu", "from the deletion of the account"),
     ("nejdéle", "at most"),
 )
 _EN_JEDNOTKY = (
@@ -1476,6 +1518,14 @@ _EN_SLUZBY = {
                "details of the page and an anonymous account fingerprint with whether the subscription is "
                "paid and the account's age — encrypted, GitHub sees only an unreadable block; no e-mail, no "
                "name)", "USA / EU"),
+    "Amazon Web Services": ("Amazon Web Services EMEA SARL", "the AI helper, only when you switch it on: the "
+                            "text you paste or pick for a suggestion is processed by a language model (Claude "
+                            "by Anthropic) in AWS data centres in the EU, which returns a suggestion; we do not "
+                            "store the text and call logging at AWS is switched off; no e-mail or account name",
+                            "EU"),
+    "Mistral AI": ("Mistral AI SAS", "the AI helper (backup provider), only when you switch it on: the text you "
+                   "paste or pick for a suggestion is processed by a language model in the EU, which returns a "
+                   "suggestion; we do not store the text; no e-mail or account name", "EU"),
     "Google Play": ("Google Ireland Limited / Google Commerce Limited", "selling the subscription in the "
                     "Google Play app: Google takes and processes the payment; we learn only that a purchase "
                     "exists and until when it is paid", "EU"),
@@ -1546,6 +1596,11 @@ _EN_RADKY_SABLONY = {
                                    "reason Google Play records — not linked to a person. With the account we "
                                    "only remember that you answered for that period (so it is not asked "
                                    "again), not what you answered."),
+    "využitá zkušební doba": ("so that deleting the account and signing in again does not give a new free "
+                              "trial",
+                              "after the account is deleted, only a fingerprint of your e-mail address (not the "
+                              "address itself) and the date the account was made. If you create an account "
+                              "again, the trial continues where it ended."),
     "provozní a bezpečnostní logy": ("operational and security records (logs)",
                                      "IP address, time and type of the request, browser identification"),
     "podpora a komunikace": ("handling a question or a support request", "e-mail address and the "
