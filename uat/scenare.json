@@ -305,9 +305,37 @@
         },
         {
           "jako": "A",
+          "pozadavek": "POST /api/objednavka",
+          "telo": { "mesice": 12, "varianta": "neexistuje", "cena_czk": 1,
+                    "fakturace": "UAT-faktura-A, Dílenská 1, Brno", "spotrebitel": false },
+          "ocekavam": 422
+        },
+        {
+          "jako": "A",
+          "pozadavek": "POST /api/objednavka",
+          "telo": { "mesice": 1.5, "varianta": "standard", "cena_czk": 1,
+                    "fakturace": "UAT-faktura-A, Dílenská 1, Brno", "spotrebitel": false },
+          "ocekavam": 422
+        },
+        {
+          "jako": "A",
+          "pozadavek": "POST /api/objednavka",
+          "telo": { "varianta": "standard", "cena_czk": 1,
+                    "fakturace": "UAT-faktura-A, Dílenská 1, Brno", "spotrebitel": false },
+          "ocekavam": 422
+        },
+        {
+          "jako": "A",
+          "pozadavek": "POST /api/objednavka",
+          "telo": { "mesice": 12, "varianta": "standard", "cena_czk": 1,
+                    "fakturace": "UAT-faktura-A, Dílenská 1, Brno", "spotrebitel": false },
+          "ocekavam": 409
+        },
+        {
+          "jako": "A",
           "pozadavek": "GET /api/objednavka",
           "ocekavam": 200,
-          "neobsahuje": ["Tým", "Sólo", "\"cena_czk\":249"]
+          "neobsahuje": ["Tým", "Sólo", "\"cena_czk\":249", "\"cena_czk\":1,", "\"cena_czk\":1}"]
         },
         {
           "jako": "A",

@@ -34,6 +34,7 @@ SimteGen.slovnik({
     "obecne.ulozeno": "Uloženo.",
     "obecne.chyba_smazani": "Smazání se nepovedlo — zkontrolujte připojení a zkuste to znovu.",
     "obecne.zpet_na_zakazku": "Zpět na zakázku",
+    "obecne.zavrit_bez_ulozeni": "Zavřít bez uložení",
 
     "pocet.dil": {"one": "díl", "few": "díly", "many": "dílu", "other": "dílů"},
     "pocet.deska": {"one": "deska", "few": "desky", "many": "desky", "other": "desek"},
@@ -109,6 +110,7 @@ SimteGen.slovnik({
     "zakazka.zalozena": "Zakázka založena.",
     "zakazka.koncept_obnoven": "Obnovili jsme neuložené měření.",
     "zakazka.chyba_nacteni": "Zakázka se nenačetla — zkontrolujte připojení.",
+    "zakazka.nenalezena": "Zakázku jsme nenašli — vraťte se na seznam zakázek.",
     "zakazka.zpet_na_zakazky": "Zpět na zakázky",
     "zakazka.dilu_v_kusovniku": "Dílů v kusovníku",
     "zakazka.skrinek": "Skříněk v zakázce",
@@ -347,6 +349,7 @@ SimteGen.slovnik({
     "obecne.ulozeno": "Saved.",
     "obecne.chyba_smazani": "Deleting failed — check your connection and try again.",
     "obecne.zpet_na_zakazku": "Back to the job",
+    "obecne.zavrit_bez_ulozeni": "Close without saving",
 
     "pocet.dil": {"one": "part", "other": "parts"},
     "pocet.deska": {"one": "board", "other": "boards"},
@@ -422,6 +425,7 @@ SimteGen.slovnik({
     "zakazka.zalozena": "Job created.",
     "zakazka.koncept_obnoven": "We restored unsaved measurements.",
     "zakazka.chyba_nacteni": "The job did not load — check your connection.",
+    "zakazka.nenalezena": "We couldn't find this job — go back to the job list.",
     "zakazka.zpet_na_zakazky": "Back to jobs",
     "zakazka.dilu_v_kusovniku": "Parts in the cutting list",
     "zakazka.skrinek": "Cabinets in this job",

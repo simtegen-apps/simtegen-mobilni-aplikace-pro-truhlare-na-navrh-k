@@ -98,6 +98,13 @@ export async function onRequestPost(context) {
   // kdyby se cena ukládala z požadavku, stačilo by ji při objednávce
   // přepsat a faktura by vyšla na cizí částku.
   const cena = cenaZa(mesice, klic);
+  // Se schváleným ceníkem musí cena vyjít vždy: objednávka bez ní by šla
+  // na fakturu „podle domluvy“ a o částce by rozhodoval někdo jiný než ceník.
+  // Neznámá varianta a necelý počet měsíců se odmítly výš; tohle je pojistka
+  // pro případ, že se ty kontroly jednou rozejdou s cenaZa().
+  if (CENIK && cena === null) {
+    return json({ chyba: "Zvolte prosím variantu a délku předplatného z ceníku." }, 422);
+  }
   const poslana = telo && telo.cena_czk !== null && telo.cena_czk !== undefined
     ? Number(telo.cena_czk) : null;
   if (poslana !== null && !Number.isFinite(poslana)) {
