@@ -68,6 +68,10 @@ nevyprší. Platbu vidí jen člověk (banka); zapíše ji workflow **Platba**
 z objednávky po jeho slově, nebo ručně workflow **Predplatne** (e-mail,
 počet měsíců, poznámka) — obojí z repa šablony pro kterýkoli produkt
 (vstup `projekt`). Aplikace s platbou nikdy nepracuje, jen čte `plati_do`.
+Po vypršení vrací `stavPredplatneho` `plati_do` jen účtu, který už aspoň
+jednou zaplatil (objednávka `zaplacena` nebo nákup z Google Play); jinak
+`null`. Ochranná lhůta šablony se pak nedá účtu, který jen objednal
+a nezaplatil.
 
 **Aplikace do Google Play je modul, ne jiný produkt.** Sekce `aplikace`
 v `data-manifest.json` (balíček, název ≤ 30, krátký název ≤ 12, popis ≤ 80,
@@ -97,7 +101,8 @@ produktových tabulek, a uloží je do větve `metriky` repa šablony
 Žádná osobní data tudy neprojdou — jen COUNT.
 
 **Úvodní obrazovka je zároveň přihlášení.** Cizí návštěvník musí za deset
-sekund pochopit, co produkt dělá, co stojí a že ho 30 dní zkouší zdarma;
+sekund pochopit, co produkt dělá, co stojí a že ho zkouší zdarma (tolik
+dní, kolik dává `ZKUSEBNI_DNI` v `predplatne.js` — dnes 14);
 texty píše stavitel podle kontraktu kandidáta, cena je ze schválené
 cenotvorby (`window.CENIK`). Zobrazení se počítají anonymně
 (`POST /api/navsteva`, tabulka `navstevy`: den, stránka, počet — agregát

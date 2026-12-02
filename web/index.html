@@ -272,8 +272,8 @@
         popis: "890 Kč za firmu a měsíc" },
     ];
     window.ZKUSEBNI_DOBA = "14 dní zdarma";
-    // Délka zkušební doby, než přijde schválený ceník (web/cenik.json,
-    // zkusebni_dni) — pak se věta na úvodu přepíše jeho číslem.
+    // Délka zkušební doby — stejné číslo jako ZKUSEBNI_DNI v predplatne.js,
+    // podle kterého server zkoušku skutečně počítá.
     const ZKUSEBNI_DNI = 14;
     const VARIANTY = window.CENIK_VARIANTY;
     const TARIF = VARIANTY.find((v) => v.objednat);
@@ -400,7 +400,21 @@
       bublina.className = "toast";
       bublina.textContent = text;
       misto.appendChild(bublina);
+      posunToast();
       setTimeout(() => { if (bublina.parentNode) bublina.remove(); }, 3200);
+    }
+
+    // Na telefonu je lišta s hlavní akcí přilepená dole nad menu; hláška ji
+    // nesmí zakrýt (třeba „Stáhnout CSV“ po uložení kusovníku). Volá se i po
+    // změně lišty — hláška často přijde dřív, než se lišta nakreslí.
+    function posunToast() {
+      const bublina = $("toast-misto").querySelector(".toast");
+      if (!bublina) return;
+      bublina.style.bottom = "";
+      const lista = $("lista-dole");
+      if (!lista || lista.classList.contains("skryte") || getComputedStyle(lista).position !== "sticky") return;
+      const nad = Math.round(window.innerHeight - lista.getBoundingClientRect().top) + 8;
+      if (nad > 80) bublina.style.bottom = `${nad}px`;
     }
 
     // ── Router ─────────────────────────────────────────────────────────
@@ -498,6 +512,7 @@
         button.addEventListener("click", t.akce);
         lista.appendChild(button);
       }
+      posunToast();
     }
 
     // Na telefonu je menu i lišta s hlavní akcí přilepené ke spodnímu okraji
@@ -508,10 +523,22 @@
       const lista = $("lista-dole");
       const menu = document.querySelector(".appka > .navigace");
       if (!lista || !menu) return;
+      const obsah = $("obsah");
       const prepocti = () => {
         const s = getComputedStyle(menu);
         const dole = s.display !== "none" && s.position === "sticky" && s.bottom === "0px";
         lista.style.bottom = dole ? `${menu.offsetHeight}px` : "";
+        // Tablet a notebook: lišta leží v toku stránky vedle menu. Bez tohohle
+        // by tlačítko lepilo na okraj menu — dostane stejnou šířku, středění
+        // a okraje jako sloupec obsahu, ať začíná tam, kde obsah.
+        const so = dole || !obsah ? null : getComputedStyle(obsah);
+        lista.style.boxSizing = so ? "border-box" : "";
+        lista.style.width = so ? "100%" : "";
+        lista.style.maxWidth = so ? so.maxWidth : "";
+        lista.style.marginLeft = so ? "auto" : "";
+        lista.style.marginRight = so ? "auto" : "";
+        lista.style.paddingLeft = so ? so.paddingLeft : "";
+        lista.style.paddingRight = so ? so.paddingRight : "";
       };
       if (window.ResizeObserver) new ResizeObserver(prepocti).observe(menu);
       window.addEventListener("resize", prepocti);
@@ -1038,13 +1065,12 @@
         </div>`;
     }
 
-    // Jedna věta o zkušební době; délka ze schváleného ceníku.
+    // Jedna věta o zkušební době; délka podle toho, co účet opravdu dostane.
     const zkusebniVeta = (dni) =>
       SimteGen.t("uvod.zkusebni_doba", { doba: SimteGen.pocet(dni, "pocet.den") });
 
     // Úvod se kreslí až po /api/ja, tedy po DOMContentLoaded — simtegen.js
-    // tou dobou [data-cena] už nehledá. Částku, jednotku a délku zkušební
-    // doby proto doplní tahle funkce ze schváleného ceníku (web/cenik.json):
+    // tou dobou [data-cena] už nehledá. Částku a jednotku proto doplní tahle funkce ze schváleného ceníku (web/cenik.json):
     // v měně podle země, a když ji položka nemá, v Kč. Do té doby (a bez
     // spojení) zůstane schválená cena z window.CENIK.
     function doplnCenu() {
@@ -1059,8 +1085,9 @@
         const j = polozka && polozka.jednotka;
         const textJednotky = !j ? "" : typeof j === "string" ? j : (j[SimteGen.jazyk()] || j.cs || "");
         if (jednotka && textJednotky) jednotka.textContent = textJednotky;
-        const dni = Number(c.zkusebni_dni);
-        if (dni > 0 && $("uvod-zkusebni")) $("uvod-zkusebni").textContent = zkusebniVeta(dni);
+        // Délka zkušební doby se z ceníku NEpřebírá: účet ji dostane podle
+        // predplatne.js (ZKUSEBNI_DNI, schváleno majitelem, a stejně
+        // v data-manifest.json). Úvod nesmí slíbit víc dní, než účet dostane.
       }).catch(() => {});
     }
 
@@ -1241,8 +1268,9 @@
     // ── Obrazovka: zakázka ─────────────────────────────────────────────
     /** Načte zakázku do stav.dokument; přednost má novější neuložené měření z telefonu. */
     async function nactiDokument(id) {
-      const { ok, data } = await api(`/api/zakazky/${id}`).catch(() => ({ ok: false, data: {} }));
-      if (!ok) return { ok, data };
+      const { ok, status, data } = await api(`/api/zakazky/${id}`)
+        .catch(() => ({ ok: false, status: 0, data: {} }));
+      if (!ok) return { ok, status, data };
       stav.dokument = data;
       stav.kusovnik = null;
       stav.ukladani = "cisto";
@@ -1263,9 +1291,13 @@
         cil.innerHTML = `<div class="kostra kostra-karta"></div>
           <div class="kostra kostra-radek"></div><div class="kostra kostra-radek"></div>`;
         nastavListu([]);
-        const { ok, data } = await nactiDokument(id);
+        const { ok, status, data } = await nactiDokument(id);
         if (!ok) {
-          cil.innerHTML = `<div class="hlaska chyba">${esc(chybaServeru(data, "zakazka.chyba_nacteni"))}</div>`;
+          // Špatné nebo cizí číslo zakázky (400, 404): říct, co se stalo a co dál,
+          // ne obecné „Neplatný požadavek“.
+          const text = status === 400 || status === 404
+            ? SimteGen.t("zakazka.nenalezena") : chybaServeru(data, "zakazka.chyba_nacteni");
+          cil.innerHTML = `<div class="hlaska chyba">${esc(text)}</div>`;
           nastavListu([{ popisek: SimteGen.t("zakazka.zpet_na_zakazky"), vedlejsi: true,
             akce: () => jdi("zakazky") }]);
           return;

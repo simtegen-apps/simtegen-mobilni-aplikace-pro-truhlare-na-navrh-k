@@ -33,4 +33,15 @@ Na počítači v kořeni repa spustit `python3 kontrola_manifestu.py`: řádek �
 - Účet B — vyžádá si seznam zakázek a kusovník podle id zakázky účtu A — neuvidí zakázky ani kusovníky účtu A (dostane prázdný seznam nebo 404).
 - Správce SimteGenu — spustí python3 kontrola_manifestu.py — nevidí nález bezpečnosti ke zkouska_predplatneho.mjs ani žádný jiný.
 
+## Odchylky od schválené specifikace (build 21, k výslovnému potvrzení majitelem)
+Specifikace slibovala změnu jen ve zkouska_predplatneho.mjs. Kola recenze v buildu 21 vrátila chyby, které zákazníkům bránily v práci, a bezpečnostní díru, proto se změnilo i tohle:
+
+1. **Ukládání zakázky (web/index.html).** Skříňky a okna mizely: po automatickém uložení se zakázka v paměti vyměnila a panel zapisoval do staré kopie stěny. Teď se zapisuje vždy do aktuální stěny, ukládá se jedno po druhém a odpověď serveru nepřepíše novější změnu.
+2. **Lišta s hlavní akcí (web/index.html).** Na telefonu ji zakrývalo spodní menu, teď stojí nad ním. Na tabletu a notebooku je zarovnaná se sloupcem obsahu. Hláška dole nezakryje lištu.
+3. **Panely (web/index.html, web/texty.js).** Mají tlačítko „Zavřít bez uložení“ (anglicky „Close without saving“). Stránka pod otevřeným panelem nejde ovládat. Tlačítko zpět panel zavře.
+4. **Prázdný seznam zakázek.** Jediné černé tlačítko je „Nová zakázka“ v prázdném stavu, spodní lišta se tam neukazuje. Názvy v seznamech se zalamují, neusekávají.
+5. **Zakázka se špatným číslem.** Místo „Neplatný požadavek.“ hláška „Zakázku jsme nenašli — vraťte se na seznam zakázek.“ (nový text v obou jazycích).
+6. **Délka zkušební doby na úvodu.** Úvod ukazuje vždy 14 dní, tedy tolik, kolik účet opravdu dostane (predplatne.js, data-manifest.json). Dřív ji přebíral z web/cenik.json, kde je 30. web/cenik.json zapisuje SimteGen. Majitel prosím rozhodne, jestli platí 14, nebo 30 dní, a podle toho se srovná ceník, nebo predplatne.js s manifestem.
+7. **Ochranná lhůta jen pro platící (predplatne.js, bezpečnost).** Lhůta šablony (functions/api/_middleware.js, ochrannaLhuta) dávala 17 dní placené funkce i účtu, který jen objednal a nikdy nezaplatil. Po vypršení teď stavPredplatneho vrací plati_do jen účtu, který už zaplatil (objednávka 'zaplacena' nebo nákup z Google Play). Jinak vrací null a lhůta se nedá. Daň za to: kdo si poprvé objedná až v poslední den zkoušky, nemá přístup do zaplacení. Totéž je potřeba opravit v šabloně: oprava přímo v _middleware.js se při obnově šablony přepíše.
+
 _Schvaluje se přes ARGA (simtegen_approve_spec) nebo na mini PC._

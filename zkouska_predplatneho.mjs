@@ -35,6 +35,11 @@ function falesnaDb(ucet) {
     if (sql.includes("FROM uzivatele u") && sql.includes("LEFT JOIN predplatne")) {
       return { first: { vytvoreno: ucet.vytvoreno, plati_do: ucet.plati_do }, all: [] };
     }
+    // Zaplatil účet někdy? (predplatne.js, uzZaplatil — kvůli ochranné lhůtě)
+    if (sql.includes("FROM objednavky") && sql.includes("'zaplacena'")) {
+      return { first: ucet.zaplatil ? { ano: 1 } : null, all: [] };
+    }
+    if (sql.includes("FROM play_nakupy")) return { first: null, all: [] };
     if (sql.includes("FROM sqlite_master")) {
       return { first: null, all: [{ name: "predplatne" }, { name: "zakazky" }] };
     }
@@ -82,9 +87,23 @@ async function kontext(ucet, metoda, cesta, telo, params = {}) {
 }
 
 // ── 1. Stav účtu ───────────────────────────────────────────────────────
-const vyprsely = { vytvoreno: nyni() - 60 * DEN, plati_do: nyni() - 5 * DEN };
+const vyprsely = { vytvoreno: nyni() - 60 * DEN, plati_do: nyni() - 5 * DEN, zaplatil: true };
 const stav = await stavPredplatneho({ DB: falesnaDb(vyprsely) }, { id: 1 });
 over("plati_do v minulosti → stav vyprselo", stav.stav === "vyprselo", JSON.stringify(stav));
+over("zaplacený účet po vypršení nese konec placeného období (ochranná lhůta smí)",
+  stav.plati_do === vyprsely.plati_do, JSON.stringify(stav));
+
+// Ochranná lhůta šablony se počítá nad plati_do. Účet, který nikdy
+// nezaplatil, ji dostat nesmí — jinak objedná poslední den zkoušky,
+// nezaplatí a má 17 dní placené funkce navíc.
+const poZkousce = await stavPredplatneho({ DB: falesnaDb({
+  vytvoreno: nyni() - 20 * DEN, plati_do: null }) }, { id: 1 });
+over("zkouška skončila bez platby → vyprselo, plati_do null",
+  poZkousce.stav === "vyprselo" && poZkousce.plati_do === null, JSON.stringify(poZkousce));
+const zapsanaZkouska = await stavPredplatneho({ DB: falesnaDb({
+  vytvoreno: nyni() - 60 * DEN, plati_do: nyni() - 30 * DEN, zaplatil: false }) }, { id: 1 });
+over("konec zkoušky zapsaný v predplatne bez platby → plati_do null",
+  zapsanaZkouska.stav === "vyprselo" && zapsanaZkouska.plati_do === null, JSON.stringify(zapsanaZkouska));
 
 const novy = await stavPredplatneho({ DB: falesnaDb({ vytvoreno: nyni(), plati_do: null }) }, { id: 1 });
 over(`nový účet → zkusebni, ${ZKUSEBNI_DNI} dní`, novy.stav === "zkusebni" && novy.dni_zbyva === 14,
