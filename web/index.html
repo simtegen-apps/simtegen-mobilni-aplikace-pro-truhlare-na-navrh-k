@@ -444,6 +444,9 @@
     }
 
     function zobraz(kam) {
+      // Tlačítko zpět v Androidu zavře i otevřený panel, ať nezůstane viset
+      // nad jinou obrazovkou.
+      zavriPanel();
       aktualni = kam;
       const def = OBRAZOVKY[kam.nazev] || OBRAZOVKY.zakazky;
       document.querySelectorAll(".obrazovka").forEach((o) =>
@@ -497,6 +500,25 @@
       }
     }
 
+    // Na telefonu je menu i lišta s hlavní akcí přilepené ke spodnímu okraji
+    // a menu leží nad lištou — „Přidat skříňku“ by pod ním zmizelo. Lišta se
+    // proto drží těsně nad menu; na tabletu a notebooku je menu vlevo a lišta
+    // v toku stránky, odsazení se tam nepoužije.
+    function listaNadMenu() {
+      const lista = $("lista-dole");
+      const menu = document.querySelector(".appka > .navigace");
+      if (!lista || !menu) return;
+      const prepocti = () => {
+        const s = getComputedStyle(menu);
+        const dole = s.display !== "none" && s.position === "sticky" && s.bottom === "0px";
+        lista.style.bottom = dole ? `${menu.offsetHeight}px` : "";
+      };
+      if (window.ResizeObserver) new ResizeObserver(prepocti).observe(menu);
+      window.addEventListener("resize", prepocti);
+      prepocti();
+    }
+    listaNadMenu();
+
     /** Položka seznamu, která je akce: <li> s tlačítkem ve tvaru řádku. */
     function radekTlacitko(obsahHtml, akce, data) {
       const li = document.createElement("li");
@@ -504,6 +526,12 @@
       polozka.type = "button";
       polozka.className = "radek";
       polozka.innerHTML = obsahHtml;
+      // Název zakázky nebo stěny se zalomí, ne useknou: dvě kuchyně „Lipová —
+      // prodloužená…“ a „Lipová — původní…“ se liší až na konci.
+      polozka.querySelectorAll(".hlavni strong").forEach((nazev) => {
+        nazev.style.whiteSpace = "normal";
+        nazev.style.overflowWrap = "anywhere";
+      });
       // data-* háčky pro snímky do obchodu (aplikace.snimky[].kliky).
       for (const [klic, hodnota] of Object.entries(data || {})) polozka.dataset[klic] = hodnota;
       polozka.addEventListener("click", akce);
@@ -568,8 +596,19 @@
       panel.setAttribute("aria-modal", "true");
       panel.setAttribute("aria-label", titulek);
       panel.innerHTML = `<h2>${esc(titulek)}</h2>${obsahHtml}`;
+      // Viditelná cesta ven: na telefonu panel zakryje skoro celou obrazovku
+      // a klepnutí na tmavý okraj nikdo nehledá.
+      const zavrit = document.createElement("button");
+      zavrit.type = "button";
+      zavrit.className = "tlacitko vedlejsi";
+      zavrit.textContent = SimteGen.t("obecne.zavrit_bez_ulozeni");
+      zavrit.addEventListener("click", zavriPanel);
+      (panel.querySelector(".panel-akce") || panel).appendChild(zavrit);
       misto.appendChild(pozadi);
       misto.appendChild(panel);
+      // Stránka pod panelem nejde ovládat, dokud je panel otevřený.
+      const appka = document.querySelector(".appka");
+      if (appka) appka.inert = true;
       if (pripoj) pripoj(panel);
 
       // Klávesnice se vysune až po fokusu, takže se na políčko musí
@@ -582,7 +621,8 @@
       // Enter odešle: v textovém poli spustí hlavní akci panelu.
       panel.addEventListener("keydown", (u) => {
         if (u.key === "Escape") { zavriPanel(); return; }
-        if (u.key !== "Enter" || u.target.tagName === "TEXTAREA") return;
+        // Na tlačítku (třeba Zavřít bez uložení) dělá Enter to, co tlačítko.
+        if (u.key !== "Enter" || u.target.tagName === "TEXTAREA" || u.target.tagName === "BUTTON") return;
         const hlavni = panel.querySelector(".panel-akce .tlacitko");
         if (!hlavni) return;
         u.preventDefault();
@@ -595,6 +635,8 @@
 
     function zavriPanel() {
       $("panel-misto").innerHTML = "";
+      const appka = document.querySelector(".appka");
+      if (appka) appka.inert = false;
     }
 
     // ── Rozepsaná zakázka v telefonu ───────────────────────────────────
@@ -628,8 +670,14 @@
 
     // ── Ukládání zakázky ───────────────────────────────────────────────
     let casovacUlozeni = null;
+    // Pořadové číslo změny. Odpověď serveru nese dokument z doby odeslání;
+    // když truhlář mezitím něco přidal (skříňku, okno), odpověď se zahodí
+    // a uloží se znovu — jinak by přepsala, co právě zadal.
+    let revize = 0;
+    let ukladaniBezi = null;
 
     function zmeneno() {
+      revize += 1;
       stav.ukladani = "ceka";
       ulozKoncept();
       if (casovacUlozeni) clearTimeout(casovacUlozeni);
@@ -637,20 +685,35 @@
     }
 
     async function ulozNaServer() {
-      if (!stav.dokument) return;
       if (casovacUlozeni) { clearTimeout(casovacUlozeni); casovacUlozeni = null; }
-      const id = stav.dokument.zakazka.id;
-      const { ok, data } = await api(`/api/zakazky/${id}`, "PUT", stav.dokument)
-        .catch(() => ({ ok: false, data: {} }));
-      if (!ok) {
-        stav.ukladani = "chyba";
+      // Ukládá se jedno po druhém, aby starší stav nedoběhl na server později.
+      while (ukladaniBezi) await ukladaniBezi;
+      if (!stav.dokument || stav.ukladani === "cisto") return;
+      const dokument = stav.dokument;
+      const id = dokument.zakazka.id;
+      const odeslano = revize;
+      ukladaniBezi = (async () => {
+        const { ok, data } = await api(`/api/zakazky/${id}`, "PUT", dokument)
+          .catch(() => ({ ok: false, data: {} }));
+        // Mezitím otevřená jiná zakázka: její stav se nepřepisuje.
+        if (!stav.dokument || stav.dokument.zakazka.id !== id) return;
+        if (revize !== odeslano) return;   // novější změnu uloží další běh
+        if (!ok) {
+          stav.ukladani = "chyba";
+        } else {
+          stav.dokument = data;
+          stav.ukladani = "cisto";
+          zahodKoncept();
+        }
         prekresliStavUlozeni();
-        return;
-      }
-      stav.dokument = data;
-      stav.ukladani = "cisto";
-      zahodKoncept();
-      prekresliStavUlozeni();
+      })();
+      try { await ukladaniBezi; } finally { ukladaniBezi = null; }
+    }
+
+    // Po uložení se stav.dokument vymění za odpověď serveru. Obrazovka stěny
+    // a její panely proto zapisují vždy do stěny z právě platného dokumentu.
+    function aktualniStena(index, zaloha) {
+      return (stav.dokument && (stav.dokument.steny || [])[index]) || zaloha;
     }
 
     function prekresliStavUlozeni() {
@@ -1099,6 +1162,8 @@
         zacit.className = "tlacitko";
         zacit.textContent = SimteGen.t("zakazky.nova");
         zacit.addEventListener("click", panelNovaZakazka);
+        // Hlavní akce je tady v prázdném stavu — lišta by byla druhé černé tlačítko.
+        nastavListu([]);
         const ukazka = document.createElement("button");
         ukazka.type = "button";
         ukazka.className = "tlacitko vedlejsi";
@@ -1401,7 +1466,8 @@
       const napoj = (id, klic, jeCislo) => {
         const prvek = $(id);
         prvek.addEventListener("change", () => {
-          stena[klic] = jeCislo ? cislo(prvek.value, stena[klic])
+          const ted = aktualniStena(index, stena);
+          ted[klic] = jeCislo ? cislo(prvek.value, ted[klic])
             : (prvek.type === "checkbox" ? (prvek.checked ? 1 : 0) : prvek.value.trim());
           zmeneno();
           vykresliStenu({ index });
@@ -1689,6 +1755,7 @@
 
     function panelOtvor(stena, poradi, stenaIndex) {
       const novy = poradi < 0;
+      stena = aktualniStena(stenaIndex, stena);
       const o = novy
         ? { typ: "okno", odsazeni_mm: 1200, sirka_mm: 1200, vyska_mm: 1400, parapet_mm: 900 }
         : { ...stena.otvory[poradi] };
@@ -1722,8 +1789,10 @@
               vyska_mm: cislo(panel.querySelector("#ot-vyska").value, 1400),
               parapet_mm: cislo(panel.querySelector("#ot-parapet").value, 900),
             };
-            if (novy) stena.otvory.push(novyOtvor);
-            else stena.otvory[poradi] = novyOtvor;
+            const ted = aktualniStena(stenaIndex, stena);
+            if (!ted.otvory) ted.otvory = [];
+            if (novy) ted.otvory.push(novyOtvor);
+            else ted.otvory[poradi] = novyOtvor;
             zavriPanel();
             zmeneno();
             vykresliStenu({ index: stenaIndex });
@@ -1732,7 +1801,7 @@
           const smazat = panel.querySelector("#ot-smazat");
           if (smazat) {
             smazat.addEventListener("click", () => {
-              stena.otvory.splice(poradi, 1);
+              (aktualniStena(stenaIndex, stena).otvory || []).splice(poradi, 1);
               zavriPanel();
               zmeneno();
               vykresliStenu({ index: stenaIndex });
@@ -1744,6 +1813,7 @@
 
     function panelSkrinka(stena, poradi, stenaIndex) {
       const novy = poradi < 0;
+      stena = aktualniStena(stenaIndex, stena);
       const predchozi = (stena.skrinky || [])[(stena.skrinky || []).length - 1];
       const sk = novy
         ? {
@@ -1852,8 +1922,10 @@
                 ? Number(panel.querySelector("#sk-material").value) : null,
               poznamka: sk.poznamka || "",
             };
-            if (novy) stena.skrinky.push(nova);
-            else stena.skrinky[poradi] = nova;
+            const ted = aktualniStena(stenaIndex, stena);
+            if (!ted.skrinky) ted.skrinky = [];
+            if (novy) ted.skrinky.push(nova);
+            else ted.skrinky[poradi] = nova;
             zavriPanel();
             zmeneno();
             vykresliStenu({ index: stenaIndex });
@@ -1863,7 +1935,7 @@
           const smazat = panel.querySelector("#sk-smazat");
           if (smazat) {
             smazat.addEventListener("click", () => {
-              stena.skrinky.splice(poradi, 1);
+              (aktualniStena(stenaIndex, stena).skrinky || []).splice(poradi, 1);
               zavriPanel();
               zmeneno();
               vykresliStenu({ index: stenaIndex });
@@ -2044,6 +2116,7 @@
     async function oznacHotovou() {
       if (!stav.dokument) return;
       stav.dokument.zakazka.stav = "hotova";
+      zmeneno();
       await ulozNaServer();
       stav.zakazky = null;
       toast(SimteGen.t("kusovnik.zakazka_hotova"));

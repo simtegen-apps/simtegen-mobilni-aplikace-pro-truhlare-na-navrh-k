@@ -34,6 +34,7 @@ SimteGen.slovnik({
     "obecne.ulozeno": "Uloženo.",
     "obecne.chyba_smazani": "Smazání se nepovedlo — zkontrolujte připojení a zkuste to znovu.",
     "obecne.zpet_na_zakazku": "Zpět na zakázku",
+    "obecne.zavrit_bez_ulozeni": "Zavřít bez uložení",
 
     "pocet.dil": {"one": "díl", "few": "díly", "many": "dílu", "other": "dílů"},
     "pocet.deska": {"one": "deska", "few": "desky", "many": "desky", "other": "desek"},
@@ -347,6 +348,7 @@ SimteGen.slovnik({
     "obecne.ulozeno": "Saved.",
     "obecne.chyba_smazani": "Deleting failed — check your connection and try again.",
     "obecne.zpet_na_zakazku": "Back to the job",
+    "obecne.zavrit_bez_ulozeni": "Close without saving",
 
     "pocet.dil": {"one": "part", "other": "parts"},
     "pocet.deska": {"one": "board", "other": "boards"},
