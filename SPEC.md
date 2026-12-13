@@ -1,48 +1,88 @@
-# Specifikace — build 21
+# Specifikace — build 25
 
-Jen údržba hotového produktu, žádné nové funkce. Kontrola šablony hlásí jediný nález: v ručním testu zkouska_predplatneho.mjs na řádku 80 je dynamický import() a cestu k souboru skládá z proměnné. Kontrola ho proto nepřečte a nemůže ověřit, že test přibaluje jen soubory vlastního repozitáře. Pomocnou funkci `modul` nahradíme šesti statickými importy s pevnými relativními cestami. Chování aplikace, data, texty, API ani manifest se nemění.
+Do hotového Kusovníku přibude jedna statická dvojjazyčná stránka web/kontakt.html s názvem „Kontakt a nahlášení obsahu“. Na ní bude kontaktní e-mail SimteGen support@simtegen.com, jazyky komunikace čeština a angličtina a formulář „Nahlásit nezákonný obsah“ s poli odkaz nebo ID záznamu, zdůvodnění, jméno, e-mail a prohlášení o dobré víře. Formulář připraví vyplněný e-mail na kontaktní adresu v poště oznamovatele. Server nic nepřijímá a nic neukládá. Odkaz na stránku přibude do patičky úvodu a Účtu (Účet je v této aplikaci Nastavení). Manifest, zásady, účty, platby ani API se nemění.
 
 ## Placená hodnota (proč přijde druhý nákup)
-Beze změny: truhlář platí předplatné za nástroj, kde kuchyň nakreslí u zákazníka v tabletu a z výkresu dostane kusovník pro nářezové centrum. Vrací se s každou další zakázkou, protože na uložených zakázkách a standardech dál staví. Tahle oprava jen udrží produkt v souladu s kontrolami, aby šel dál nasazovat.
+Beze změny: truhlář platí předplatné za nástroj, kde kuchyň nakreslí u zákazníka v tabletu a z výkresu dostane kusovník pro nářezové centrum. Vrací se s každou další zakázkou, protože staví na uložených zakázkách a na standardu své dílny. Tahle změna jen doplní kontaktní místo a cestu k nahlášení obsahu, které podnět právníka požaduje, aby produkt mohl dál běžet.
 
 ## Design (obrazovky, navigace, stavy)
-Beze změny. Oprava se týká jen ručního testu v kořeni repozitáře (zkouska_predplatneho.mjs). Ten se nenasazuje a zákazník ho neuvidí. Obrazovky, navigace, barva produktu, stavy obrazovek a texty v obou jazycích zůstávají, jak jsou. Do web/, DESIGN.md, styl.css ani simtegen.js se nesahá.
+Barva produktu se nemění: jedlová zelená #2f6b43, v tmavém režimu #4fa36b. Na papíře #f6f4ef má kontrast asi 6,3:1. Drží dílenský tón, je čitelná jako text a nepere se s černým inkoustem výkresu. Barva se použije jen na odkazy, nikdy jako plocha nebo hlavní tlačítko.
+
+Obrazovky:
+1) Stávající obrazovky (Zakázky – nástroj s výkresem stěny, Zakázka, Stěna, Náhled, Kusovník, Standard, Účet, Úvod) se nemění. Jediná změna je v patičce na Úvodu a v Účtu. Do řádku drobných odkazů přibude za „Odstoupení“ odkaz „Kontakt a nahlášení obsahu“ (anglicky „Contact and content reports“). Účet je v této aplikaci Nastavení, takže odkaz bude v Nastavení i v patičce webu. Spodní menu zůstává se třemi položkami (Zakázky, Standard, Účet) plus Nahlásit chybu.
+
+2) NOVÁ stránka web/kontakt.html, typ PŘEHLED se dvěma sekcemi. Hlavní akce: tlačítko „Připravit e-mail s oznámením“, jediné černé tlačítko na stránce.
+– Hlavička: šipka Zpět na / a titulek „Kontakt a nahlášení obsahu“. Vpravo `.nahlasit-chybu`, protože CI vyžaduje, aby bylo na telefonu vidět.
+– Sekce „Kontakt“ se třemi řádky dat bez odstavce: e-mail support@simtegen.com jako odkaz mailto:, „Jazyky: čeština, angličtina“ a provozovatel SimteGen, s.r.o.
+– Sekce „Nahlásit nezákonný obsah“ je `<form data-formular>` s poli `.pole` a `<label>` nad vstupem:
+  • „Odkaz nebo ID záznamu“ (text, required, maxlength 300),
+  • „Proč je obsah nezákonný“ (textarea, required, minlength 20, maxlength 1500),
+  • „Vaše jméno“ (required, autocomplete=name),
+  • „Váš e-mail“ (type=email, required),
+  • zaškrtávátko `.volba` „Prohlašuji v dobré víře, že údaje jsou přesné a úplné.“ (required).
+  Chyby se ukazují pod polem až po opuštění pole (SimteGen.formular), vyplněný text při chybě nezmizí.
+– Vysvětlující text: nejvýš jedna věta pod formulářem, například „Oznámení odešlete e-mailem ze své pošty.“ Celá stránka má pod 50 slov vysvětlování.
+Kudy se ke stránce dostanou různí lidé:
+– Nepřihlášený: Úvod → patička → odkaz (1 klepnutí).
+– Přihlášený: menu Účet → patička → odkaz (2 klepnutí).
+– Ukázkový účet bez přihlášení: Vyzkoušet ukázku → Účet → patička → odkaz. Formulář tam funguje celý, protože nepotřebuje žádná data účtu ani předplatné.
+
+Rozložení:
+– Telefon: jeden sloupec, tlačítko „Připravit e-mail s oznámením“ v liště dole v dosahu palce.
+– Tablet (od 768 px) a notebook: mřížka `.mrizka`. Vlevo užší sloupec s5 se sekcí Kontakt, vpravo s7 s formulářem. Tlačítko je pod formulářem a zarovnané s ním. Formulář nikdy není širší než sloupec, takže se stránka nechová jako roztažený telefon.
+
+Stavy stránky kontakt.html:
+– Načítání: stránka je statická a vykreslí se hned. Texty přeloží simtegen.js z texty.js podle volby jazyka, kostra není potřeba.
+– Prázdný stav = výchozí prázdný formulář s popisky. Žádná data se nenačítají, takže prázdný seznam nemůže nastat.
+– Chyba: neplatné pole se ukáže pod polem a kurzor skočí na první chybné pole. Pokud se pošta neotevře (notebook bez poštovního programu), stav úspěchu nabídne náhradní cestu: text oznámení v poli jen pro čtení, vedlejší tlačítko „Zkopírovat text“ a adresu support@simtegen.com. Když selže schránka, text se jen označí.
+– Úspěch: formulář se nahradí blokem „Oznámení je připravené ve vaší poště. Odešlete ho tam.“ s tlačítky „Zkopírovat text“ (vedlejší) a „Nové oznámení“ (vedlejší). Nikde se nepíše „přijato“, protože aplikace přijetí nevidí.
 
 ## Plán
-1. V souboru zkouska_predplatneho.mjs smazat řádky 15–16 (`pathToFileURL` z node:url a `resolve` z node:path) a pomocnou funkci na řádku 80 (`const modul = (cesta) => import(...)`).
-2. Nahoru, pod import z ./predplatne.js, přidat statické importy s doslovnými relativními cestami: `import * as apiZakazky from "./functions/api/zakazky.js";`, `import * as apiZakazka from "./functions/api/zakazky/[id].js";`, `import * as apiKusovnik from "./functions/api/kusovnik.js";`, `import * as apiStandard from "./functions/api/standard.js";`, `import * as apiExport from "./functions/api/ucet/export.js";`, `import * as apiJa from "./functions/api/ja.js";`. Všech šest souborů existuje a exportuje použité handlery (onRequestPost, onRequestPut, onRequestGet).
-3. V poli `routy` nahradit druhou položku (cestu k souboru jako text) odpovídajícím modulem: apiZakazky, apiZakazka, apiKusovnik, apiStandard. Ve smyčce změnit destrukturaci na `[nazev, modul, funkce, ...]` a handler brát jako `const handler = modul[funkce];`. Kontrola, že export existuje, zůstává uvnitř try/catch.
-4. V sekci 3 nahradit `await modul("functions/api/ucet/export.js")` za `apiExport` a `await modul("functions/api/ja.js")` za `apiJa`. Volání handlerů, kontroly i výpisy OK/CHYBA zůstávají stejné.
-5. Spustit `python3 kontrola_manifestu.py` a ověřit, že nález zmizel a žádný nový nepřibyl. Pak `node zkouska_predplatneho.mjs`: všechny kroky musí být OK a test musí skončit s návratovým kódem 0.
-6. Commit „build 18: oprava nálezu kontroly — statické importy ve zkousce_predplatneho.mjs“. Nic jiného se v repozitáři nemění: produktový kód, web/, data-manifest.json, migrace, SPEC.md ani .github/ zůstávají, jak jsou. Infrastrukturu šablony obnovuje stavba.
+1. web/texty.js: přidat klíče v obou jazycích (cs i en, stejné {proměnné}):
+   • paticka.kontakt „Kontakt a nahlášení obsahu“ / „Contact and content reports“,
+   • kontakt.titulek, kontakt.sekce_kontakt, kontakt.jazyky („Jazyky: čeština, angličtina“ / „Languages: Czech, English“), kontakt.provozovatel,
+   • kontakt.sekce_nahlasit „Nahlásit nezákonný obsah“ / „Report illegal content“,
+   • kontakt.odkaz, kontakt.duvod, kontakt.jmeno, kontakt.email, kontakt.dobra_vira, kontakt.veta, kontakt.pripravit „Připravit e-mail s oznámením“ / „Prepare the report e-mail“, kontakt.pripraveno, kontakt.zkopirovat „Zkopírovat text“ / „Copy the text“, kontakt.zkopirovano, kontakt.nove „Nové oznámení“ / „New report“,
+   • kontakt.predmet (předmět e-mailu „Oznámení nezákonného obsahu – Kusovník“ / „Illegal content report – Kusovník“) a popisky řádků těla e-mailu.
+2. Nový soubor web/kontakt.html (otevírá ho odkaz z patičky). Hlavička jako ostatní stránky: viewport, application-name, theme-color, styl.css, produkt.css, simtegen.js, texty.js a kontakt.js. Obsah má data-t atributy, kostra je hlavička a `main.obsah`, uvnitř `.mrizka` se sekcí Kontakt (s5) a formulářem (s7), plus `.nahlasit-chybu` v hlavičce. E-mail support@simtegen.com se do stránky přepíše doslova z data-manifest.json (kontakt_email) a vedle něj je komentář s odkazem na tento zdroj. Žádné barvy v HTML a žádný inline skript.
+3. Nový soubor web/kontakt.js (načítá ho kontakt.html). Funkce:
+   • SimteGen.formular(form) pro kontrolu polí,
+   • při platném odeslání sestaví prostý text oznámení: odkaz/ID, zdůvodnění, jméno, e-mail, věta o dobré víře, datum přes SimteGen.datum, popisky v jazyce stránky,
+   • otevře `location.href = "mailto:support@simtegen.com?subject=…&body=…"` (encodeURIComponent; tělo pod 2000 znaků díky maxlength polí),
+   • přepne na stav úspěchu s textem v poli jen pro čtení a tlačítky „Zkopírovat text“ (navigator.clipboard, když selže, označí text) a „Nové oznámení“, které vyčistí formulář,
+   • nic neposílá na /api, nic neukládá do localStorage ani cookies, nepoužívá confirm/alert.
+4. web/index.html, funkce paticka(): v české i anglické větvi přidat za „Odstoupení“ odkaz `<a href="kontakt.html">` s textem paticka.kontakt. Řádek s nápovědou se nemění (hlídá ho vykresli_napovedu.py). Jinde se index.html nemění; volání POST /api/navsteva, přihlašovací formulář, prázdný stav i ukázková data zůstávají.
+5. Nic se nemění v data-manifest.json, migracích, zásadách, functions/, play/ukazka.json ani .github/. Nevzniká žádná tabulka ani uložené pole, žádné volání ven a žádná cookie.
+6. SPEC.md přepsat na „Specifikace — build 22“ (číslo podle aktuální stavby) a stejně upravit README. Projít celý text a opravit zbytky jiných buildů, například „build 18“ v kroku 6 staré specifikace.
+7. Spustit python3 kontrola_jazyku.py, kontrola_manifestu.py a vizualni_kontrola.py. Kontrolovat: žádná čeština na kontakt.html?jazyk=en, jedno černé tlačítko, cíle aspoň 44 px, žádné vodorovné posouvání na 360–1440 px, Tab s viditelným fokusem.
 
 ## Soubory
-- zkouska_predplatneho.mjs
+- web/kontakt.html (nová; otevírá ji odkaz „Kontakt a nahlášení obsahu“ z patičky úvodu a Účtu)
+- web/kontakt.js (nový; načítá ho web/kontakt.html)
+- web/index.html (jen funkce paticka(): jeden odkaz v obou jazycích)
+- web/texty.js (nové klíče cs + en)
+- SPEC.md
+- README.md
 
 ## Rizika
-1. Statický import načte všech šest modulů hned při startu. Kdyby některý modul nešel načíst, test teď spadne celý hned na začátku. Dřív by selhal jen jeden krok a zbytek doběhl. Pořád je to selhání s nenulovým kódem, takže chybu nikdo nepřehlédne, a dnes se všechny moduly načtou.
-2. V cestě `./functions/api/zakazky/[id].js` jsou hranaté závorky. Pro import přes relativní cestu v Node to není speciální znak, nic se escapovat nemusí. Stávající test ten soubor už načítá přes file URL.
-3. Nově obnovenou bezpečnostní kontrolu, která nález hlásí, v pracovní kopii ještě nemáme (doplní ji stavba). Statické importy z relativních cest vlastního repa jsou ale přesně ten tvar, který současná kontrola v bezpecnostni_kontrola.py umí číst (regulární výraz _IMPORT pro `from "./…"`). Stejný tvar používá i zkouska_rozpadu.mjs.
+1. E-mail je na stránce zapsaný doslova. Když se kontakt_email v data-manifest.json změní, stránka ho sama nepřevezme. Zmírnění: komentář u adresy odkazuje na manifest. Automatickou kontrolu by šlo přidat jen do generátorů nebo CI, a na ty se nesahá.
+2. mailto: závisí na zařízení. Na notebooku bez poštovního programu se nic neotevře. Proto je ve stavu úspěchu vždy vidět text oznámení, tlačítko „Zkopírovat text“ a adresa.
+3. Podnět chtěl, aby oznámení odeslala aplikace a oznamovateli poslala potvrzení e-mailem. To se nestaví (viz vynechano). Formální soulad s DSA (potvrzení přijetí bez zbytečného odkladu) tak závisí na tom, že někdo na support@simtegen.com odpoví ručně.
+4. Patička má o jeden odkaz víc. Na 360 px se řádek drobných odkazů zalomí. vizualni_kontrola musí potvrdit, že nic nevyčnívá.
+5. Obsah zákazníků je soukromý a nikde se veřejně nezobrazuje, takže třetí strana má málo co nahlásit. Formulář bude používán zřídka. Je to povinnost, ne zdroj tržeb.
 
 ## Jak ověřit
-Na počítači v kořeni repa spustit `python3 kontrola_manifestu.py`: řádek „bezpečnost: zkouska_predplatneho.mjs:80: import — cesta z proměnné…“ se už nesmí objevit a nesmí přibýt žádný jiný nález. Pak spustit `node zkouska_predplatneho.mjs` (Node 22+): všechny řádky musí začínat OK a na konci musí být „Všechno sedí.“ s kódem 0. Zvlášť zkontrolovat čtyři produktové routy, které musí vrátit 402, a dva řádky pro /api/ucet/export a /api/ja, které musí vrátit 200. Na telefonu žádná změna být nesmí: otevřít produkt, přihlásit se, otevřít zakázku a vygenerovat kusovník. Musí to fungovat stejně jako před opravou.
+Telefon, odhlášený: otevřít kusovnik.simtegen.com, dole v patičce klepnout na „Kontakt a nahlášení obsahu“. Musí být vidět support@simtegen.com a „Jazyky: čeština, angličtina“. Klepnout na „Připravit e-mail s oznámením“ s prázdným formulářem: pod poli se objeví chyby a nic se neotevře. Vyplnit odkaz „ID zakázky 123“, zdůvodnění, jméno, e-mail a zaškrtnout prohlášení, pak znovu klepnout. Otevře se pošta s adresátem support@simtegen.com, předmětem „Oznámení nezákonného obsahu – Kusovník“ a všemi pěti údaji v těle. Stránka ukáže „Oznámení je připravené ve vaší poště.“ a „Zkopírovat text“.
+Přihlášený: menu Účet → patička → stejný odkaz.
+Notebook: stránka má dva sloupce (Kontakt vlevo, formulář vpravo). Bez poštovního programu tlačítko „Zkopírovat text“ zkopíruje oznámení.
+Anglicky (přepínač jazyka v Účtu nebo ?jazyk=en): všechny texty a tělo e-mailu jsou anglicky.
+Ve vývojářských nástrojích nesmí při odeslání odejít žádný požadavek na /api.
 
 ## Akceptační scénáře (CI je spustí proti API)
-- Truhlář s vypršeným předplatným — zkusí uložit zakázku nebo vygenerovat kusovník — dostane 402 „Předplatné vypršelo.“, ale /api/ucet/export mu dál vrátí 200 se svými daty.
-- Nový truhlář ve zkušebním období — založí zakázku s kuchyní a vygeneruje kusovník — vidí v kusovníku desky a police s rozměry pro nářezové centrum stejně jako před opravou.
-- Účet B — vyžádá si seznam zakázek a kusovník podle id zakázky účtu A — neuvidí zakázky ani kusovníky účtu A (dostane prázdný seznam nebo 404).
-- Správce SimteGenu — spustí python3 kontrola_manifestu.py — nevidí nález bezpečnosti ke zkouska_predplatneho.mjs ani žádný jiný.
-
-## Odchylky od schválené specifikace (build 21, k výslovnému potvrzení majitelem)
-Specifikace slibovala změnu jen ve zkouska_predplatneho.mjs. Kola recenze v buildu 21 vrátila chyby, které zákazníkům bránily v práci, a bezpečnostní díru, proto se změnilo i tohle:
-
-1. **Ukládání zakázky (web/index.html).** Skříňky a okna mizely: po automatickém uložení se zakázka v paměti vyměnila a panel zapisoval do staré kopie stěny. Teď se zapisuje vždy do aktuální stěny, ukládá se jedno po druhém a odpověď serveru nepřepíše novější změnu.
-2. **Lišta s hlavní akcí (web/index.html).** Na telefonu ji zakrývalo spodní menu, teď stojí nad ním. Na tabletu a notebooku je zarovnaná se sloupcem obsahu. Hláška dole nezakryje lištu.
-3. **Panely (web/index.html, web/texty.js).** Mají tlačítko „Zavřít bez uložení“ (anglicky „Close without saving“). Stránka pod otevřeným panelem nejde ovládat. Tlačítko zpět panel zavře.
-4. **Prázdný seznam zakázek.** Jediné černé tlačítko je „Nová zakázka“ v prázdném stavu, spodní lišta se tam neukazuje. Názvy v seznamech se zalamují, neusekávají.
-5. **Zakázka se špatným číslem.** Místo „Neplatný požadavek.“ hláška „Zakázku jsme nenašli — vraťte se na seznam zakázek.“ (nový text v obou jazycích).
-6. **Délka zkušební doby na úvodu.** Úvod ukazuje vždy 14 dní, tedy tolik, kolik účet opravdu dostane (predplatne.js, data-manifest.json). Dřív ji přebíral z web/cenik.json, kde je 30. web/cenik.json zapisuje SimteGen. Majitel prosím rozhodne, jestli platí 14, nebo 30 dní, a podle toho se srovná ceník, nebo predplatne.js s manifestem.
-7. **Ochranná lhůta jen pro platící (predplatne.js, bezpečnost).** Lhůta šablony (functions/api/_middleware.js, ochrannaLhuta) dávala 17 dní placené funkce i účtu, který jen objednal a nikdy nezaplatil. Po vypršení teď stavPredplatneho vrací plati_do jen účtu, který už zaplatil (objednávka 'zaplacena' nebo nákup z Google Play). Jinak vrací null a lhůta se nedá. Daň za to: kdo si poprvé objedná až v poslední den zkoušky, nemá přístup do zaplacení. Totéž je potřeba opravit v šabloně: oprava přímo v _middleware.js se při obnově šablony přepíše.
-8. **Cena objednávky jen ze serveru (functions/api/objednavka.js, uat/scenare.json, bezpečnost).** Kontrola ceny v šabloně (_middleware.js, objednavkaCena) pustí dál neznámou variantu, chybějící i necelý počet měsíců. Produktový handler takovou objednávku odmítne (422) a cenu vždy počítá z cenik.js. Cenu od klienta jen porovná a nikdy ji neuloží. Nově odmítne i objednávku, pro kterou ceník cenu nespočítá. Akceptační scénář to ověřuje proti API: neznámá varianta, 1,5 měsíce, chybějící měsíce i 12 měsíců za 1 Kč neprojdou a žádná objednávka s cenou 1 Kč nevznikne.
+- Nepřihlášený návštěvník — klepne na úvodu v patičce na „Kontakt a nahlášení obsahu“ — vidí e-mail support@simtegen.com, jazyky čeština a angličtina a formulář „Nahlásit nezákonný obsah“.
+- Oznamovatel — odešle formulář bez zaškrtnutého prohlášení o dobré víře nebo s neplatným e-mailem — vidí chybu pod daným polem a vyplněný text mu zůstane.
+- Oznamovatel — vyplní odkaz nebo ID, zdůvodnění, jméno, e-mail, potvrdí prohlášení a klepne na „Připravit e-mail s oznámením“ — vidí ve své poště e-mail na support@simtegen.com se všemi údaji a na stránce stav „Oznámení je připravené ve vaší poště“ s tlačítkem „Zkopírovat text“, a žádný požadavek na /api neodejde.
+- Přihlášený truhlář ve zkušebním období — otevře Účet a v patičce odkaz na kontakt, pak se vrátí a vygeneruje kusovník své zakázky — vidí kontaktní stránku a kusovník s deskami a policemi stejně jako před změnou.
+- Účet B — vyžádá si seznam zakázek a kusovník podle id zakázky účtu A — neuvidí zakázky ani kusovníky účtu A (prázdný seznam nebo 404) a kontaktní stránka mu žádná data jiného účtu neukáže.
 
 _Schvaluje se přes ARGA (simtegen_approve_spec) nebo na mini PC._
