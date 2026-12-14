@@ -310,6 +310,7 @@
     {
       "nazev": "Resend",
       "ucel": "odeslání přihlašovacího odkazu na e-mail; upozornění na konec zkušebního období; upozornění na konec předplaceného období a odpovědi na hlášení a potvrzení přijetí odstoupení od smlouvy",
+      "ucel_en": "sending the sign-in link by e-mail; notice of the end of the trial period; notice of the end of the prepaid period, replies to reports and confirmation of receipt of a withdrawal from the contract",
       "domena": "api.resend.com",
       "dpa": "https://resend.com/legal/dpa"
     },
@@ -330,7 +331,11 @@
       "nazev": "rozpracovana-zakazka",
       "ucel": "rozepsané měření zakázky se drží v telefonu, aby se u zákazníka bez signálu neztratilo; po uložení na server se maže",
       "typ": "localStorage",
-      "trvani": "do uložení zakázky nebo do smazání zákazníkem v prohlížeči"
+      "trvani": "do uložení zakázky nebo do smazání zákazníkem v prohlížeči",
+      "en": {
+        "ucel": "a measurement of a job still being written is kept on the phone so that it is not lost at the customer's place without signal; it is deleted once saved to the server",
+        "trvani": "until the job is saved or until you delete it in the browser"
+      }
     },
     {
       "nazev": "sg-volba",
