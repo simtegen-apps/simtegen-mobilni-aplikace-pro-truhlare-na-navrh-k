@@ -93,6 +93,8 @@ Ve vývojářských nástrojích nesmí při odeslání odejít žádný požada
 5. **Navíc podle pravidel stavby:** téma v napoveda.json (česky i anglicky), odstavec v README.md a scénář v uat/scenare.json (stránka /kontakt je veřejná, obsahuje e-mail, jazyky a formulář; kontakt.js nevolá /api, neukládá do localStorage ani cookies).
 6. **Délka e-mailu:** tělo může mít s 1500 znaky zdůvodnění přes 2000 znaků. Kdyby ho některý poštovní program zkrátil, celý text je ve stavu úspěchu ke zkopírování.
 
+> **BLOKUJE DOKONČENÍ — čeká na SimteGen, ne na stavitele:** výhrada majitele (zkušební doba 14 dní ve `web/cenik.json`) se nedá splnit ze strany stavitele. Stavitel soubor nastavil na 14 třikrát a po každém běhu byl ve větvi zase na 30, protože ho přepisuje zápis ceníku SimteGenu ze zdroje mimo repozitář. **Krok pro SimteGen:** ve zdroji schváleného ceníku Kusovníku nastavte `zkusebni_dni: 14` a `web/cenik.json` zapište do této větve. Hotovo je, až `kusovnik.simtegen.com/cenik.json` končí `"zkusebni_dni": 14`.
+
 ## Výhrady právníka k recenzi buildu 25 — vráceno majiteli a šabloně
 Žádná z výhrad se netýká stránky Kontakt a nahlášení obsahu. Majitel rozhodl, že platí 14 dní a chybný je údaj 30 dní v ceníku (bod 1). K bodu 2 přibyl test. Body 2 a 4 vycházejí z automaticky vytažených „faktů“, které kódu neodpovídají. Body 3–6 míří na soubory, které stavitel podle pravidel stavby neupravuje: právní texty generované ze šablony, `pravni_vydani` (zapisuje firma) a popisy v manifestu, tedy zásady. Ty vracím majiteli a šabloně. Ke každé výhradě je níž stav ověřený v kódu.
 
