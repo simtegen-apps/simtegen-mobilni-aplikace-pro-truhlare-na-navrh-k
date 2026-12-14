@@ -28,6 +28,10 @@
     {
       "nadpis": "Jak stáhnout svá data nebo smazat účet",
       "text": "- Na obrazovce Účet klepněte na Stáhnout moje data.\n- Tamtéž je Smazat účet a všechna data.\n- Smazání účtu je nevratné."
+    },
+    {
+      "nadpis": "Jak nás kontaktovat nebo nahlásit nezákonný obsah",
+      "text": "- Dole na úvodu nebo v Účtu klepněte na Kontakt a nahlášení obsahu.\n- Píšeme česky i anglicky.\n- Vyplňte formulář Nahlásit nezákonný obsah a klepněte na Připravit e-mail s oznámením.\n- Oznámení odešlete e-mailem ze své pošty."
     }
   ],
   "otazky": [],
@@ -61,6 +65,10 @@
       {
         "nadpis": "How to download your data or delete your account",
         "text": "- On the Account screen, tap Download my data.\n- Delete account and all data is in the same place.\n- Deleting the account cannot be undone."
+      },
+      {
+        "nadpis": "How to contact us or report illegal content",
+        "text": "- At the bottom of the start screen or the Account screen, tap Contact and content reports.\n- We answer in Czech and English.\n- Fill in Report illegal content and tap Prepare the report e-mail.\n- Send the report from your own e-mail app."
       }
     ],
     "otazky": []

@@ -652,6 +652,36 @@
       ]
     },
     {
+      "nazev": "Kontakt a nahlášení obsahu je veřejná stránka a nic neposílá na server",
+      "kroky": [
+        {
+          "jako": "nikdo",
+          "pozadavek": "GET /kontakt",
+          "ocekavam": 200,
+          "obsahuje": ["support@simtegen.com", "čeština, angličtina", "Nahlásit nezákonný obsah",
+                       "name=\"dobra_vira\"", "Připravit e-mail s oznámením"]
+        },
+        {
+          "jako": "nikdo",
+          "pozadavek": "GET /kontakt.js",
+          "ocekavam": 200,
+          "obsahuje": ["mailto:"],
+          "neobsahuje": ["/api/", "fetch(", "localStorage", "document.cookie"]
+        },
+        {
+          "jako": "A",
+          "pozadavek": "GET /kontakt",
+          "ocekavam": 200,
+          "obsahuje": ["support@simtegen.com"]
+        },
+        {
+          "jako": "A",
+          "pozadavek": "GET /api/zakazky",
+          "ocekavam": 200
+        }
+      ]
+    },
+    {
       "nazev": "Účet a vlastní data zůstávají dostupné vždy",
       "kroky": [
         {

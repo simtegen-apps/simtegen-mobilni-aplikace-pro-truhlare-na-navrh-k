@@ -85,4 +85,12 @@ Ve vývojářských nástrojích nesmí při odeslání odejít žádný požada
 - Přihlášený truhlář ve zkušebním období — otevře Účet a v patičce odkaz na kontakt, pak se vrátí a vygeneruje kusovník své zakázky — vidí kontaktní stránku a kusovník s deskami a policemi stejně jako před změnou.
 - Účet B — vyžádá si seznam zakázek a kusovník podle id zakázky účtu A — neuvidí zakázky ani kusovníky účtu A (prázdný seznam nebo 404) a kontaktní stránka mu žádná data jiného účtu neukáže.
 
+## Odchylky od schválené specifikace (build 25, drobné)
+1. **Cesta zpět.** Stránka má menu jako Nápověda: „Zpět do aplikace“, „Kontakt“ a „Nahlásit chybu“. Bez menu by na tabletu a notebooku nebylo vidět „Nahlásit chybu“ (styl.css ho z hlavičky na širších obrazovkách schovává). Na telefonu je „Zpět do aplikace“ ve spodním menu, proto hlavička nemá ještě druhou šipku zpět.
+2. **Řádky kontaktu** jsou popisek a hodnota (Jazyky → čeština, angličtina), ne jedna věta „Jazyky: čeština, angličtina“. Klíče: kontakt.jazyky_stitek a kontakt.jazyky, podobně e-mail a provozovatel.
+3. **Bez meta theme-color** v kontakt.html: barva zapsaná v HTML je proti DESIGN.md (CI).
+4. **Adresa ve dvou souborech:** support@simtegen.com je doslova v kontakt.html i kontakt.js (komentář v obou odkazuje na kontakt_email v manifestu).
+5. **Navíc podle pravidel stavby:** téma v napoveda.json (česky i anglicky), odstavec v README.md a scénář v uat/scenare.json (stránka /kontakt je veřejná, obsahuje e-mail, jazyky a formulář; kontakt.js nevolá /api, neukládá do localStorage ani cookies).
+6. **Délka e-mailu:** tělo může mít s 1500 znaky zdůvodnění přes 2000 znaků. Kdyby ho některý poštovní program zkrátil, celý text je ve stavu úspěchu ke zkopírování.
+
 _Schvaluje se přes ARGA (simtegen_approve_spec) nebo na mini PC._
