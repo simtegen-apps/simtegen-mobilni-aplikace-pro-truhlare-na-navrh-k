@@ -250,7 +250,7 @@
     },
     {
       "entita": "upominky",
-      "ucel": "aby každé upozornění na konec zkušebního nebo předplaceného období a každý e-mail s odpovědí na hlášení odešel nejvýš jednou; aby se prosba o hodnocení v Google Play ukázala v aplikaci nejvýš dvakrát (jen po opakované platbě, nikdy e-mailem); a aby otázka, proč nepokračujete, šla za každé skončené období zodpovědět jen jednou (pamatujeme si, že jste odpověděli, ne co)",
+      "ucel": "aby každé upozornění na konec zkušebního nebo předplaceného období a každý e-mail s odpovědí na hlášení odešel nejvýš jednou; aby se prosba o hodnocení v Google Play ukázala v aplikaci nejvýš dvakrát (jen po opakované platbě, nikdy e-mailem); a aby otázka, proč nepokračujete, šla za každé skončené období zodpovědět jen jednou (pamatujeme si, že jste odpověděli, ne co); a aby oznámení změny podmínek nebo zásad odešlo každému účtu e-mailem nejvýš jednou",
       "pole": "odkaz na účet, druh upozornění, čas odeslání",
       "retence": "do smazání účtu zákazníkem",
       "play_typy": [
@@ -272,6 +272,29 @@
       "play_ucely": [
         "funkce"
       ]
+    },
+    {
+      "entita": "odstoupeni",
+      "ucel": "přijetí vašeho odstoupení od smlouvy tlačítkem „Odstoupit od smlouvy“ v aplikaci a potvrzení jeho přijetí e-mailem",
+      "pole": "odkaz na účet, od které smlouvy jste odstoupili, čas přijetí odstoupení a odeslání potvrzení; jméno, které v prohlášení uvedete, jen v e-mailu s potvrzením (v aplikaci se neukládá)",
+      "zaklad": "plnění právní povinnosti (§ 1830a občanského zákoníku)",
+      "zaklad_cl": "čl. 6/1/c — právní povinnost",
+      "retence": "do smazání účtu zákazníkem; kopii potvrzení uchovává provozovatel mimo aplikaci jako doklad o vyřízení odstoupení nejdéle 3 roky",
+      "en": {
+        "ucel": "receiving your withdrawal from the contract made with the “Withdraw from contract here” button in the app, and confirming its receipt by e-mail",
+        "pole": "link to the account, which contract you withdrew from, the time the withdrawal was received and the confirmation sent; the name you give in the statement only in the confirmation e-mail (not stored in the app)",
+        "retence": "until the customer deletes the account; the operator keeps a copy of the confirmation outside the app as a record of handling the withdrawal for at most 3 years",
+        "zaklad": "compliance with a legal obligation (Section 1830a of the Civil Code)"
+      },
+      "play_typy": [
+        "id_uzivatele",
+        "jmeno"
+      ],
+      "play_ucely": [
+        "funkce",
+        "komunikace"
+      ],
+      "play_volitelne": true
     }
   ],
   "agregaty": [
@@ -286,7 +309,8 @@
     },
     {
       "nazev": "Resend",
-      "ucel": "odeslání přihlašovacího odkazu na e-mail; upozornění na konec zkušebního období; upozornění na konec předplaceného období a odpovědi na hlášení",
+      "ucel": "odeslání přihlašovacího odkazu na e-mail; upozornění na konec zkušebního období; upozornění na konec předplaceného období a odpovědi na hlášení a potvrzení přijetí odstoupení od smlouvy",
+      "ucel_en": "sending the sign-in link by e-mail; notice of the end of the trial period; notice of the end of the prepaid period, replies to reports and confirmation of receipt of a withdrawal from the contract",
       "domena": "api.resend.com",
       "dpa": "https://resend.com/legal/dpa"
     },
@@ -307,7 +331,11 @@
       "nazev": "rozpracovana-zakazka",
       "ucel": "rozepsané měření zakázky se drží v telefonu, aby se u zákazníka bez signálu neztratilo; po uložení na server se maže",
       "typ": "localStorage",
-      "trvani": "do uložení zakázky nebo do smazání zákazníkem v prohlížeči"
+      "trvani": "do uložení zakázky nebo do smazání zákazníkem v prohlížeči",
+      "en": {
+        "ucel": "a measurement of a job still being written is kept on the phone so that it is not lost at the customer's place without signal; it is deleted once saved to the server",
+        "trvani": "until the job is saved or until you delete it in the browser"
+      }
     },
     {
       "nazev": "sg-volba",
@@ -413,5 +441,43 @@
   "adresa": "https://kusovnik.simtegen.com",
   "obsah_zakaznika_popis_en": "the label of the job and of the end customer the joiner fills in (typically a name, sometimes the town or the address of the installation), measured dimensions of the room, walls, windows and doors, dimensions and parameters of the designed cabinets and free notes on the job",
   "subjekty_obsahu_en": "the joiner's end customers whose kitchen or wardrobe is measured and installed, possibly contact persons on site",
-  "sdileci_obrazek": "og.png"
+  "sdileci_obrazek": "og.png",
+  "pravni_vydani": {
+    "zasady": {
+      "verze": "2.6",
+      "od": "2027-01-21",
+      "vydano": "2026-12-14",
+      "drive": "2.1",
+      "casti": [
+        "namitka",
+        "uloziste"
+      ]
+    },
+    "podminky": {
+      "verze": "2.6",
+      "od": "2026-12-14",
+      "vydano": "2026-12-14",
+      "drive": "2.1",
+      "casti": [
+        "odstoupeni"
+      ],
+      "oznamit_do": "2027-01-21",
+      "od_zverejneni": true
+    },
+    "dpa": {
+      "verze": "2.6",
+      "od": "2026-12-14",
+      "vydano": "2026-12-14"
+    },
+    "smazani": {
+      "verze": "2.5",
+      "od": "2026-12-14",
+      "vydano": "2026-12-14"
+    },
+    "zaznam": {
+      "verze": "2.3",
+      "od": "2026-12-14",
+      "vydano": "2026-12-14"
+    }
+  }
 }

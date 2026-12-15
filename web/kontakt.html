@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="application-name" content="Kusovník pro truhláře">
+  <meta name="simtegen-verze" content="1.0">
+  <meta name="simtegen-jazyky" content="cs en">
+  <title>Kontakt a nahlášení obsahu — Kusovník pro truhláře</title>
+  <link rel="stylesheet" href="styl.css">
+  <link rel="stylesheet" href="produkt.css">
+  <style>
+    #oznameni, #hotovo { display: flex; flex-direction: column; gap: var(--mezera-4); }
+    /* Zaškrtávátko v .pole: šablona tam obrys fokusu ruší (.pole input:focus), vrátit ho. */
+    .pole .volba input:focus-visible { outline: 2px solid var(--barva-produktu); outline-offset: 2px; }
+    /* Na telefonu stojí lišta s hlavní akcí nad spodním menu, ne pod ním. */
+    @media (max-width: 767px) {
+      .lista-dole { bottom: calc(59px + env(safe-area-inset-bottom)); margin: 0 calc(-1 * var(--mezera-5));
+        padding-bottom: var(--mezera-3); }
+    }
+  </style>
+</head>
+<body>
+  <script src="simtegen.js"></script>
+  <script src="texty.js"></script>
+  <div class="appka">
+    <nav class="navigace" aria-label="Hlavní menu" data-t-aria-label="nav.menu">
+      <a class="znacka" href="/" aria-label="SimteGen"><span class="znacka-ctverec"></span><span class="znacka-slovo">SimteGen</span></a>
+      <a href="/" data-t="kontakt.zpet"><svg aria-hidden="true"><use href="ikony.svg#zpet"/></svg>Zpět do aplikace</a>
+      <a href="kontakt.html" aria-current="page" data-t="kontakt.nav"><svg aria-hidden="true"><use href="ikony.svg#email"/></svg>Kontakt</a>
+      <span class="mezera"></span>
+      <button type="button" class="nahlasit-chybu" data-t="nav.nahlasit"><svg aria-hidden="true"><use href="ikony.svg#nahlasit-chybu"/></svg>Nahlásit chybu</button>
+      <span class="verze">V 1.0</span>
+    </nav>
+
+    <header class="hlavicka">
+      <h1 data-t="kontakt.titulek">Kontakt a nahlášení obsahu</h1>
+      <button type="button" class="nahlasit-chybu" aria-label="Nahlásit chybu" data-t-aria-label="nav.nahlasit">
+        <svg aria-hidden="true"><use href="ikony.svg#nahlasit-chybu"/></svg></button>
+    </header>
+
+    <main class="obsah">
+      <div class="mrizka">
+        <section class="s5">
+          <h2 class="sekce-titulek" data-t="kontakt.sekce_kontakt">Kontakt</h2>
+          <!-- Adresa = kontakt_email v data-manifest.json; při změně ji přepište i tady a v kontakt.js. -->
+          <ul class="seznam">
+            <li class="radek"><span class="hlavni"><span data-t="kontakt.email_stitek">E-mail</span>
+              <strong><a href="mailto:support@simtegen.com">support@simtegen.com</a></strong></span></li>
+            <li class="radek"><span class="hlavni"><span data-t="kontakt.jazyky_stitek">Jazyky</span>
+              <strong data-t="kontakt.jazyky">čeština, angličtina</strong></span></li>
+            <li class="radek"><span class="hlavni"><span data-t="kontakt.provozovatel_stitek">Provozovatel</span>
+              <strong>SimteGen, s.r.o.</strong></span></li>
+          </ul>
+        </section>
+
+        <section class="s7">
+          <h2 class="sekce-titulek" data-t="kontakt.sekce_nahlasit">Nahlásit nezákonný obsah</h2>
+          <form id="oznameni" data-formular>
+            <div class="pole">
+              <label for="k-odkaz" data-t="kontakt.odkaz">Odkaz nebo ID záznamu</label>
+              <input id="k-odkaz" name="odkaz" type="text" required maxlength="300">
+            </div>
+            <div class="pole">
+              <label for="k-duvod" data-t="kontakt.duvod">Proč je obsah nezákonný</label>
+              <textarea id="k-duvod" name="duvod" required minlength="20" maxlength="1500"></textarea>
+            </div>
+            <div class="pole">
+              <label for="k-jmeno" data-t="kontakt.jmeno">Vaše jméno</label>
+              <input id="k-jmeno" name="jmeno" type="text" required maxlength="120" autocomplete="name">
+            </div>
+            <div class="pole">
+              <label for="k-email" data-t="kontakt.email">Váš e-mail</label>
+              <input id="k-email" name="email" type="email" required maxlength="200" autocomplete="email" inputmode="email">
+            </div>
+            <div class="pole">
+              <label class="volba"><input name="dobra_vira" type="checkbox" required>
+                <span data-t="kontakt.dobra_vira">Prohlašuji v dobré víře, že údaje jsou přesné a úplné.</span></label>
+            </div>
+            <p class="popisek" data-t="kontakt.veta">Oznámení odešlete e-mailem ze své pošty.</p>
+            <div class="lista-dole">
+              <button type="submit" class="tlacitko" data-t="kontakt.pripravit">Připravit e-mail s oznámením</button>
+            </div>
+          </form>
+
+          <div id="hotovo" class="skryte">
+            <p class="hlaska uspech" role="status" data-t="kontakt.pripraveno">Oznámení je připravené ve vaší poště. Odešlete ho tam.</p>
+            <p class="popisek" id="k-neotevrelo"></p>
+            <div class="pole">
+              <label for="k-text" data-t="kontakt.text">Text oznámení</label>
+              <textarea id="k-text" readonly rows="10"></textarea>
+            </div>
+            <p class="popisek" id="k-kopie" aria-live="polite"></p>
+            <div class="radka">
+              <button type="button" class="tlacitko vedlejsi" id="k-kopirovat" data-t="kontakt.zkopirovat">Zkopírovat text</button>
+              <button type="button" class="tlacitko vedlejsi" id="k-nove" data-t="kontakt.nove">Nové oznámení</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+  <script src="kontakt.js"></script>
+</body>
+</html>

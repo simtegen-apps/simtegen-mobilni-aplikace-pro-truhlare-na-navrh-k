@@ -110,6 +110,15 @@ bez `uzivatel_id`, deklarovaný v manifestu pod `agregaty`; CI hlídá, že
 v agregátech není žádný osobní sloupec). Metriky pak vidí celý řetěz od
 zobrazení po druhou platbu.
 
+**Kontakt a nahlášení obsahu** (`web/kontakt.html` + `web/kontakt.js`,
+build 25) je statická stránka s odkazem z patičky úvodu a Účtu: kontaktní
+e-mail (`kontakt_email` z manifestu, na stránce zapsaný doslova — při změně
+ho přepište v obou souborech), jazyky komunikace (čeština, angličtina)
+a formulář „Nahlásit nezákonný obsah“. Formulář jen připraví e-mail
+(`mailto:`) v poště oznamovatele a nabídne text ke zkopírování; na server
+nic neposílá a nic neukládá. Potvrzení přijetí posílá ručně ten, kdo čte
+kontaktní schránku.
+
 **Design je součást zadání.** `web/styl.css` je jediný návrhový systém
 (barvy, písma, rozměry, komponenty) a `DESIGN.md` říká, jak z něj skládat
 obrazovku: čtyři stavy (prázdný, načítání, chyba, úspěch), hlavní akce

@@ -28,7 +28,8 @@
           "stitek": "Workshop standard",
           "titulek": "Parts built your workshop's way"
         }
-      ]
+      ],
+      "video": ""
     }
   },
   "nazev": "Kusovník pro truhláře",
@@ -78,6 +79,7 @@
       "titulek": "Díly podle konstrukce vaší dílny"
     }
   ],
+  "video": "",
   "zasady_cesta": "/privacy.html",
   "ucty": true,
   "smazani_uctu_cesta": "/smazani-uctu.html",
@@ -108,11 +110,13 @@
         "typ": "Name",
         "ucely": [
           "App functionality",
-          "Account management"
+          "Account management",
+          "Developer communications"
         ],
         "volitelne": false,
         "zdroje": [
-          "objednavky"
+          "objednavky",
+          "odstoupeni"
         ]
       },
       {
@@ -142,7 +146,8 @@
           "uzivatele",
           "zkusebni_doba",
           "upominky",
-          "ukazkova_data"
+          "ukazkova_data",
+          "odstoupeni"
         ]
       },
       {
