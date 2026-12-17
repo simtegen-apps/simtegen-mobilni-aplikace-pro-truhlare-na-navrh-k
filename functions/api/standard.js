@@ -1,3 +1,4 @@
+import "../../zamek.js";
 // /api/standard — konstrukční standard dílny.
 //
 // Jeden na účet. Tohle je ta část produktu, kvůli které se zákazník

@@ -1,3 +1,4 @@
+import "../../../zamek.js";
 // /api/standard/ukazka — co dané parametry udělají se vzorovou skříňkou
 // 600 × 720 × 510.
 //

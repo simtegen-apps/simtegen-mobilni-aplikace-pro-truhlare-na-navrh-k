@@ -1,3 +1,4 @@
+import "../../../zamek.js";
 // /api/zakazky/:id — jedna zakázka jako celý dokument.
 //
 // GET    → {zakazka, steny:[{…, skrinky:[…]}]}

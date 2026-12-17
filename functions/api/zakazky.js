@@ -1,3 +1,4 @@
+import "../../zamek.js";
 // /api/zakazky — seznam zakázek a založení nové.
 //
 // GET  → zakázky přihlášeného truhláře, naposledy měněné nahoře, s počtem

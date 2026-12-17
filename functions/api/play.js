@@ -1,3 +1,4 @@
+import "../../zamek.js";
 // /api/play — subscription bought in the Google Play app.
 // Thin route over play_nakupy.js (template infrastructure, refreshed on
 // every build); keep the logic there so a fix reaches every product.
@@ -21,6 +22,7 @@
 // "aplikace" and every later page asks here. Answered also to a stranger
 // (with 401): the login screen needs it as much as the account.
 
+import { uzivatelSablony } from "../../d1_hranice.js";
 import { ctiCookie, json } from "../../spolecne.js";
 import { vLimitu } from "../../ochrana.js";
 import {
@@ -43,46 +45,55 @@ function jeUkazka(uzivatel) {
 // must not sell the same subscription again — paid by both, the customer
 // paid twice (audit before Play production, 18. 11. 2026). The other
 // direction is the API middleware's (no invoice while Play renews).
-async function objednavkaOtevrena(env, uzivatelId) {
+// Same tables and the same account as the middleware's ochrannaLhuta: the
+// orders may live in objednavky_predplatneho (there "objednavky" is a
+// booking calendar, told apart by "mesice") and belong to the shop.
+async function objednavkaOtevrena(context) {
+  const { env, data } = context;
+  const ucet = (data.servis && data.servis.id) || uzivatelSablony(context).id;
   try {
-    const radek = await env.DB.prepare(
-      "SELECT 1 AS x FROM objednavky WHERE uzivatel_id = ? AND stav IN ('nova', 'fakturovana') LIMIT 1"
-    ).bind(uzivatelId).first();
-    return Boolean(radek);
+    return Boolean(await env.DB.prepare(
+      "SELECT 1 AS x FROM objednavky_predplatneho WHERE uzivatel_id = ? AND stav IN ('nova', 'fakturovana') LIMIT 1"
+    ).bind(ucet).first());
+  } catch { /* the template's table */ }
+  try {
+    return Boolean(await env.DB.prepare(
+      "SELECT mesice FROM objednavky WHERE uzivatel_id = ? AND stav IN ('nova', 'fakturovana') LIMIT 1"
+    ).bind(ucet).first());
   } catch {
     return false;
   }
 }
 
 export async function onRequestGet(context) {
-  const { env, data, request } = context;
+  const { env, request } = context;
   const zAplikace = new URL(request.url).searchParams.get("aplikace") === "play";
   const vAplikaci = zAplikace || ctiCookie(request, COOKIE) === "play";
   const hlavicky = zAplikace
     ? { "Set-Cookie": `${COOKIE}=play; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=${ROK}` }
     : {};
-  if (!data.uzivatel) return json({ chyba: "Nejste přihlášeni.", v_aplikaci: vAplikaci }, 401, hlavicky);
-  const ukazka = jeUkazka(data.uzivatel);
+  if (!uzivatelSablony(context)) return json({ chyba: "Nejste přihlášeni.", v_aplikaci: vAplikaci }, 401, hlavicky);
+  const ukazka = jeUkazka(uzivatelSablony(context));
   return json({
     v_aplikaci: vAplikaci,
     dostupne: dostupne(env) && !ukazka,
     ukazka,
     balicek: env.PLAY_BALICEK || null,
     produkty: Object.keys(PRODUKTY),
-    objednavka: !ukazka && await objednavkaOtevrena(env, data.uzivatel.id),
-    nakup: !ukazka && await maNakup(env, data.uzivatel.id),
+    objednavka: !ukazka && await objednavkaOtevrena(context),
+    nakup: !ukazka && await maNakup(env, uzivatelSablony(context).id),
     // Only in the app (a rating needs the app installed from Google Play)
     // and never for the demo — Google's reviewer must not be asked to rate.
     recenze: vAplikaci && !ukazka && Boolean(env.PLAY_BALICEK)
-      && await zadostORecenzi(env, data.uzivatel.id),
+      && await zadostORecenzi(env, uzivatelSablony(context).id),
   }, 200, hlavicky);
 }
 
 export async function onRequestPost(context) {
-  const { env, data, request } = context;
-  if (!data.uzivatel) return json({ chyba: "Nejste přihlášeni." }, 401);
-  if (jeUkazka(data.uzivatel)) return json({ chyba: "V ukázce se nic nekupuje." }, 403);
-  if (!(await vLimitu(env, "play_ucet", String(data.uzivatel.id), LIMIT_POST_HODINA, 3600))) {
+  const { env, request } = context;
+  if (!uzivatelSablony(context)) return json({ chyba: "Nejste přihlášeni." }, 401);
+  if (jeUkazka(uzivatelSablony(context))) return json({ chyba: "V ukázce se nic nekupuje." }, 403);
+  if (!(await vLimitu(env, "play_ucet", String(uzivatelSablony(context).id), LIMIT_POST_HODINA, 3600))) {
     return json({ chyba: "Příliš mnoho požadavků — zkuste to prosím za hodinu.", kod: "moc_pokusu" }, 429);
   }
   let telo;
@@ -92,13 +103,13 @@ export async function onRequestPost(context) {
     return json({ chyba: "Neplatný požadavek." }, 400);
   }
   if (telo && (telo.recenze === "hotovo" || telo.recenze === "pozdeji")) {
-    await zapisRecenzi(env, data.uzivatel.id, telo.recenze);
+    await zapisRecenzi(env, uzivatelSablony(context).id, telo.recenze);
     return json({ ok: true });
   }
   if (!dostupne(env)) return json({ chyba: "Nákupy přes Google Play tu zatím nejdou ověřit." }, 503);
   try {
     if (telo && telo.obnov === true) {
-      const obnoveno = await obnovNakupy(env, data.uzivatel.id);
+      const obnoveno = await obnovNakupy(env, uzivatelSablony(context).id);
       // Refunds of ANY customer, not this one's: the call that every page
       // load already makes is the only clock a Pages product has. Its
       // failure is not this customer's problem — the next load retries.
@@ -111,7 +122,7 @@ export async function onRequestPost(context) {
     }
     const token = typeof telo?.token === "string" ? telo.token.trim() : "";
     if (!token || token.length > 1000) return json({ chyba: "Chybí doklad o nákupu." }, 400);
-    const vysledek = await zapisNakup(env, data.uzivatel.id, token);
+    const vysledek = await zapisNakup(env, uzivatelSablony(context).id, token);
     if (vysledek.stav === "cizi") {
       return json({ chyba: "Tenhle nákup patří k jinému účtu." }, 409);
     }

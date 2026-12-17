@@ -1,3 +1,4 @@
+import "../../zamek.js";
 // /api/kusovnik — vygeneruje kusovník ze zakázky a uloží ho.
 //
 // Počítá se TADY, na serveru, ne v prohlížeči: je to placená funkce a

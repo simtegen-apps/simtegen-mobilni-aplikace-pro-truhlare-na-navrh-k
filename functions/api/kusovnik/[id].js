@@ -1,3 +1,4 @@
+import "../../../zamek.js";
 // /api/kusovnik/:id — uložený kusovník i s parametry, podle kterých vznikl.
 
 import { json } from "../../../spolecne.js";

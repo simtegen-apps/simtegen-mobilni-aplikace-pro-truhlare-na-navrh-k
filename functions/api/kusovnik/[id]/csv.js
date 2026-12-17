@@ -1,3 +1,4 @@
+import "../../../../zamek.js";
 // /api/kusovnik/:id/csv — kusovník ve tvaru, který se dá poslat do
 // nářezového centra.
 //

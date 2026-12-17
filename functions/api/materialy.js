@@ -1,3 +1,4 @@
+import "../../zamek.js";
 // /api/materialy — desky a dekory, které truhlář používá.
 //
 // Druhá věc, kterou si zákazník v nástroji buduje a kvůli které se vrací:

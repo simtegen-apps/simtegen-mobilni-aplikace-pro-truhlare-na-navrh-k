@@ -1,3 +1,4 @@
+import "../../zamek.js";
 // /api/hlaseni — schránka produktu pro PŘIHLÁŠENÉHO zákazníka.
 //
 // GET  → vlastní hlášení zákazníka, nejnovější nahoře, i s odpovědí firmy.
