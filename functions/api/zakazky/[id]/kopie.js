@@ -1,3 +1,4 @@
+import "../../../../zamek.js";
 // /api/zakazky/:id/kopie — starší zakázka jako šablona pro novou.
 //
 // Tohle je funkce, kvůli které se truhlář vrací: druhá kuchyň bývá skoro

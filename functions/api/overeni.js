@@ -1,3 +1,4 @@
+import "../../zamek.js";
 // /api/overeni — the link from the email.
 //
 //   GET  ?token=...  → only the confirmation page (ochrana.js). Mail
