@@ -7,7 +7,7 @@ Kde je `<adresa>`, doplň adresu produktu (vlastní doména, nebo `<repo>.pages.
 
 Workflow Vydání ho nahrává sám, jakmile má servisní účet. Ručně jen poprvé, nebo bez něj:
 
-- **Název aplikace:** Kusovník pro truhláře
+- **Název aplikace:** Kusovník: seznam dílů skříněk
 - **Krátký popis:** Návrh kuchyní u zákazníka a kusovník desek pro nářezové centrum.
 - **Kategorie:** Firmy (`BUSINESS`) — v Play Console: Nastavení obchodu
 - **Kontaktní e-mail:** support@simtegen.com
