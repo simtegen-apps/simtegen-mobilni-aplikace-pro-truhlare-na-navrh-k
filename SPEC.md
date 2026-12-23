@@ -1,6 +1,6 @@
 # Specifikace — build 38
 
-Objednávka předplatného se přestane zrcadlit na GitHub: z functions/api/objednavka.js zmizí celý kód i komentáře o něm a GitHub zůstane jen pro hlášení. U služby Resend dostane manifest vaše znění o odeslání objednávky a potvrzení, česky i anglicky, a právní stránky se přegenerují. Aplikace dostane v českém obchodě název „Kusovník: seznam dílů skříněk“ a žádost spotřebitele i potvrzovací e-mail doslovné znění od advokáta.
+Objednávka předplatného se přestane zrcadlit na GitHub: z functions/api/objednavka.js zmizí celý kód i komentáře o něm a aplikace na GitHub posílá už jen hlášení. U služby Resend dostane manifest vaše znění o odeslání objednávky a potvrzení, česky i anglicky, a právní stránky se přegenerují. Aplikace dostane v českém obchodě název „Kusovník: seznam dílů skříněk“ a žádost spotřebitele i potvrzovací e-mail doslovné znění od advokáta.
 
 ## Placená hodnota (proč přijde druhý nákup)
 Beze změny: truhlář platí předplatné za to, že z kuchyně nakreslené u zákazníka dostane hotový kusovník pro nářezové centrum, a vrací se s každou další zakázkou, protože staví na uložených zakázkách a standardu své dílny.
@@ -18,7 +18,7 @@ OBRAZOVKY (typy, hlavní akce, rozložení na telefonu, tabletu a notebooku i pr
 
 KDE JE ZADÁNÍ VIDĚT:
 1) Účet → karta objednávky → zaškrtnout „jako spotřebitel“ → objeví se samostatné, předem nezaškrtnuté políčko se schváleným zněním. Odesílá se tlačítkem „Objednávka zavazující k platbě“. Kartu vidí jen přihlášený zákazník v prohlížeči; v ukázkovém účtu a v aplikaci z Google Play zůstává skrytá.
-2) Zásady a zpracovatelská smlouva (česky i anglicky): řádek služby Resend má nové znění.
+2) Zásady a zpracovatelská smlouva (česky i anglicky): řádky služeb Resend a GitHub mají nové znění.
 3) Název „Kusovník: seznam dílů skříněk“ v českém záznamu v obchodě, v instalované webové aplikaci a na stránce bez připojení.
 
 Zrušené zrcadlení zákazník nepozná: potvrzení na obrazovce i e-maily zůstávají stejné.
@@ -42,7 +42,7 @@ Zrušené zrcadlení zákazník nepozná: potvrzení na obrazovce i e-maily zůs
 3. data-manifest.json, služba Resend, doplnit na konec:
    • ucel: „odeslání objednávky provozovateli a potvrzení zákazníkovi, provozovateli včetně fakturačních údajů“,
    • ucel_en: „sending the order to the operator and a confirmation to the customer, the operator's copy including billing details“,
-   • ostatní části obou textů zůstanou. Kromě názvu z kroku 0 se nic dalšího v manifestu nemění, zejména ne pravni_vydani a služba GitHub.
+   • ostatní části obou textů zůstanou. Kromě názvu z kroku 0 a účelu služby GitHub (odchylka 4) se nic dalšího v manifestu nemění, zejména ne pravni_vydani.
 
 4. Přegenerovat, ne ručně:
    • vykresli_zasady.py: změní se zasady.html, privacy.html, zpracovatelska-smlouva.html, data-processing-agreement.html a ZAZNAM_O_ZPRACOVANI.md,
@@ -68,7 +68,7 @@ DATOVÝ MODEL A RETENCE: beze změny, žádná migrace. Sloupec objednavky.issue
 ## Soubory
 - functions/api/objednavka.js (odstranění zrcadlení, text e-mailu, komentáře)
 - web/texty.js (objednavka.souhlas, cs a en)
-- data-manifest.json (aplikace.nazev, ucel a ucel_en služby Resend)
+- data-manifest.json (aplikace.nazev, ucel a ucel_en služeb Resend a GitHub)
 - web/manifest.webmanifest, web/offline.html, play/zaznam.json, play/BEZPECNOST_DAT.md (přegeneruje vykresli_aplikaci.py)
 - web/zasady.html, web/privacy.html, web/zpracovatelska-smlouva.html, web/data-processing-agreement.html, ZAZNAM_O_ZPRACOVANI.md (přegeneruje vykresli_zasady.py)
 - README.md (odstavec o objednávce)
@@ -84,7 +84,7 @@ DATOVÝ MODEL A RETENCE: beze změny, žádná migrace. Sloupec objednavky.issue
 
 3. Účel služby Resend nezmiňuje e-maily s oznámením změn podmínek a zásad (viz odchylka 2).
 
-4. Text zásad a zpracovatelské smlouvy se změní bez nové verze a data, protože pravni_vydani se podle zadání nemění. Kontrola to připouští: verze šablony je stejná a razítko se musí shodovat s main. Věcně jde o přesnější popis toho, co aplikace už dělá.
+4. Text zásad, zpracovatelské smlouvy a záznamu o zpracování se změní bez nové verze a data, protože pravni_vydani se podle zadání nemění. Právník s tím nesouhlasí, před vydáním musí rozhodnout majitel (odchylka 5).
 
 5. Písmeno l) zůstane v komentáři migrace 0005_objednavky.sql a v .github. Migrace se podle zadání nemění, .github patří majiteli. Zákazník ani jedno nevidí.
 
@@ -98,7 +98,7 @@ Na náhledu stavby, v prohlížeči telefonu (ne v aplikaci z Google Play a ne v
 1. Přihlásit se, otevřít Účet a kartu objednávky, zaškrtnout „jako spotřebitel“. Objeví se nezaškrtnuté políčko „Výslovně žádám, aby placená služba začala…“ končící „(§ 1837 písm. a) občanského zákoníku).“ Porovnat se zadáním.
 2. Přepnout aplikaci do angličtiny a stejné políčko porovnat s anglickým zněním.
 3. Vyplnit vymyšlené fakturační údaje, zaškrtnout obě políčka a klepnout na „Objednávka zavazující k platbě“. Ukáže se potvrzení o přijetí jako dosud.
-4. Otevřít Zásady a najít řádek Resend: je tam „odeslání objednávky provozovateli a potvrzení zákazníkovi“, a to jen jednou. Totéž v anglické verzi. U GitHubu zůstává jen evidence hlášení.
+4. Otevřít Zásady a najít řádek Resend: je tam „odeslání objednávky provozovateli a potvrzení zákazníkovi“, a to jen jednou. U GitHubu je evidence hlášení a vystavení faktury. Totéž v anglické verzi.
 5. Otevřít /manifest.webmanifest: název je „Kusovník: seznam dílů skříněk“.
 6. Poslat hlášení tlačítkem Nahlásit chybu: v Účtu se objeví v seznamu jako dřív.
 7. Otevřít zakázku a vygenerovat kusovník: funguje jako dřív.
@@ -117,6 +117,8 @@ Co náhled neukáže: e-maily neposílá a token pro GitHub nemá. Text e-mailu 
 1. **Znění nebyla hotová.** Schválená specifikace počítala s tím, že název, znění od advokáta a komentáře k § 1837 už ve větvi jsou. Větev ale vychází z main, kam se build 36 nedostal, a měla znění původní. Doplněny jsou proto podle zadání majitele (krok 0) a s nimi celý akceptační scénář.
 2. **Resend.** Ze stejného důvodu ve větvi nebyl ani text právníka z buildu 36, takže se nic nenahrazovalo, jen doplnilo. Právník tehdy přidal i „oznámení změn podmínek a zásad“; zadání to nežádá, proto to v účelu není. **Majitel:** rozhodnout, zda doplnit.
 3. **Generátory a kontroly** z kroků 4 a 9 stavitel nespustil, nemá příkazový řádek. Spouští je firma po stavbě.
+4. **GitHub a faktury (výhrada právníka).** Workflow Faktura běží na serverech GitHubu (`.github/workflows/faktura.yml`, `ubuntu-latest`) a čte tam fakturační údaje a e-mail účtu. Manifest o tom mlčel a tvrdil, že GitHub e-mail a jméno nevidí. Účel služby GitHub to teď říká česky i anglicky a slib o šifrování omezuje na hlášení. Postup sám se nemění. E-mail účtu čtou i další skripty v `.github/nastroje` (potvrzení platby, upomínka faktury, upozornění na konec období a odpovědi na hlášení); výhrada je nejmenovala a účel je zatím neuvádí. **Právník:** rozhodnout, zda je doplnit.
+5. **Verze a účinnost právních textů (výhrada právníka, NEVYŘEŠENO).** Právník chce pro změněné zásady, zpracovatelskou smlouvu a záznam o zpracování nové verze a u zásad účinnost nejméně 30 dní po vydání. Stavitel to nezměnil: zadání majitele i pravidla stavby úpravu `pravni_vydani` zakazují, razítko píše firma a kontrola vyžaduje verzi shodnou s `VERZE_DOKUMENTU` ve `vykresli_zasady.py` ze šablony. **Majitel a firma, před vydáním:** v šabloně přidat nové verze těchto tří dokumentů a vydat je novým razítkem; při vydání 23. 12. 2026 zásady nejdříve od 22. 1. 2027.
 
 ## Otevřené výhrady právníka z buildu 25
 - **4. Úložiště v prohlížeči.** Rozepsaná zakázka (`rozpracovana-zakazka`) může obsahovat označení koncového zákazníka a popis v manifestu to neříká. Doplnění mění zásady. **Majitel:** schválit.
