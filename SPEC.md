@@ -1,113 +1,131 @@
-# Specifikace — build 25
+# Specifikace — build 38
 
-Do hotového Kusovníku přibude jedna statická dvojjazyčná stránka web/kontakt.html s názvem „Kontakt a nahlášení obsahu“. Na ní bude kontaktní e-mail SimteGen support@simtegen.com, jazyky komunikace čeština a angličtina a formulář „Nahlásit nezákonný obsah“ s poli odkaz nebo ID záznamu, zdůvodnění, jméno, e-mail a prohlášení o dobré víře. Formulář připraví vyplněný e-mail na kontaktní adresu v poště oznamovatele. Server nic nepřijímá a nic neukládá. Odkaz na stránku přibude do patičky úvodu a Účtu (Účet je v této aplikaci Nastavení). Manifest, zásady, účty, platby ani API se nemění.
+Objednávka předplatného se přestane zrcadlit na GitHub: z functions/api/objednavka.js zmizí celý kód i komentáře o něm a aplikace na GitHub posílá už jen hlášení. U služby Resend dostane manifest vaše znění o odeslání objednávky a potvrzení, česky i anglicky, a právní stránky se přegenerují. Aplikace dostane v českém obchodě název „Kusovník: seznam dílů skříněk“ a žádost spotřebitele i potvrzovací e-mail doslovné znění od advokáta.
 
 ## Placená hodnota (proč přijde druhý nákup)
-Beze změny: truhlář platí předplatné za nástroj, kde kuchyň nakreslí u zákazníka v tabletu a z výkresu dostane kusovník pro nářezové centrum. Vrací se s každou další zakázkou, protože staví na uložených zakázkách a na standardu své dílny. Tahle změna jen doplní kontaktní místo a cestu k nahlášení obsahu, které podnět právníka požaduje, aby produkt mohl dál běžet.
+Beze změny: truhlář platí předplatné za to, že z kuchyně nakreslené u zákazníka dostane hotový kusovník pro nářezové centrum, a vrací se s každou další zakázkou, protože staví na uložených zakázkách a standardu své dílny.
 
 ## Design (obrazovky, navigace, stavy)
-Barva produktu se nemění: jedlová zelená #2f6b43, v tmavém režimu #4fa36b. Na papíře #f6f4ef má kontrast asi 6,3:1. Drží dílenský tón, je čitelná jako text a nepere se s černým inkoustem výkresu. Barva se použije jen na odkazy, nikdy jako plocha nebo hlavní tlačítko.
+Design se nemění. Žádná obrazovka, tlačítko ani styl se neupravuje.
 
-Obrazovky:
-1) Stávající obrazovky (Zakázky – nástroj s výkresem stěny, Zakázka, Stěna, Náhled, Kusovník, Standard, Účet, Úvod) se nemění. Jediná změna je v patičce na Úvodu a v Účtu. Do řádku drobných odkazů přibude za „Odstoupení“ odkaz „Kontakt a nahlášení obsahu“ (anglicky „Contact and content reports“). Účet je v této aplikaci Nastavení, takže odkaz bude v Nastavení i v patičce webu. Spodní menu zůstává se třemi položkami (Zakázky, Standard, Účet) plus Nahlásit chybu.
+BARVA: jedlová zelená #2f6b43 (tmavý režim #4fa36b), na papíře #f6f4ef kontrast asi 5,8:1. Zůstává, protože patří k truhlářskému řemeslu a je čitelná.
 
-2) NOVÁ stránka web/kontakt.html, typ PŘEHLED se dvěma sekcemi. Hlavní akce: tlačítko „Připravit e-mail s oznámením“, jediné černé tlačítko na stránce.
-– Hlavička: šipka Zpět na / a titulek „Kontakt a nahlášení obsahu“. Vpravo `.nahlasit-chybu`, protože CI vyžaduje, aby bylo na telefonu vidět.
-– Sekce „Kontakt“ se třemi řádky dat bez odstavce: e-mail support@simtegen.com jako odkaz mailto:, „Jazyky: čeština, angličtina“ a provozovatel SimteGen, s.r.o.
-– Sekce „Nahlásit nezákonný obsah“ je `<form data-formular>` s poli `.pole` a `<label>` nad vstupem:
-  • „Odkaz nebo ID záznamu“ (text, required, maxlength 300),
-  • „Proč je obsah nezákonný“ (textarea, required, minlength 20, maxlength 1500),
-  • „Vaše jméno“ (required, autocomplete=name),
-  • „Váš e-mail“ (type=email, required),
-  • zaškrtávátko `.volba` „Prohlašuji v dobré víře, že údaje jsou přesné a úplné.“ (required).
-  Chyby se ukazují pod polem až po opuštění pole (SimteGen.formular), vyplněný text při chybě nezmizí.
-– Vysvětlující text: nejvýš jedna věta pod formulářem, například „Oznámení odešlete e-mailem ze své pošty.“ Celá stránka má pod 50 slov vysvětlování.
-Kudy se ke stránce dostanou různí lidé:
-– Nepřihlášený: Úvod → patička → odkaz (1 klepnutí).
-– Přihlášený: menu Účet → patička → odkaz (2 klepnutí).
-– Ukázkový účet bez přihlášení: Vyzkoušet ukázku → Účet → patička → odkaz. Formulář tam funguje celý, protože nepotřebuje žádná data účtu ani předplatné.
+NAVIGACE: beze změny, tedy Zakázky, Standard, Účet a tlačítko Nahlásit chybu. Ke kusovníku vedou nejvýš 3 klepnutí.
 
-Rozložení:
-– Telefon: jeden sloupec, tlačítko „Připravit e-mail s oznámením“ v liště dole v dosahu palce.
-– Tablet (od 768 px) a notebook: mřížka `.mrizka`. Vlevo užší sloupec s5 se sekcí Kontakt, vpravo s7 s formulářem. Tlačítko je pod formulářem a zarovnané s ním. Formulář nikdy není širší než sloupec, takže se stránka nechová jako roztažený telefon.
+OBRAZOVKY (typy, hlavní akce, rozložení na telefonu, tabletu a notebooku i prázdné, načítací a chybové stavy zůstávají):
+- Úvod, Zakázky, Zakázka, Kusovník, Standard, Účet: přehledy.
+- Stěna: nástroj s výkresem, kótami a skříňkami. Náhled kuchyně pro zákazníka také beze změny.
 
-Stavy stránky kontakt.html:
-– Načítání: stránka je statická a vykreslí se hned. Texty přeloží simtegen.js z texty.js podle volby jazyka, kostra není potřeba.
-– Prázdný stav = výchozí prázdný formulář s popisky. Žádná data se nenačítají, takže prázdný seznam nemůže nastat.
-– Chyba: neplatné pole se ukáže pod polem a kurzor skočí na první chybné pole. Pokud se pošta neotevře (notebook bez poštovního programu), stav úspěchu nabídne náhradní cestu: text oznámení v poli jen pro čtení, vedlejší tlačítko „Zkopírovat text“ a adresu support@simtegen.com. Když selže schránka, text se jen označí.
-– Úspěch: formulář se nahradí blokem „Oznámení je připravené ve vaší poště. Odešlete ho tam.“ s tlačítky „Zkopírovat text“ (vedlejší) a „Nové oznámení“ (vedlejší). Nikde se nepíše „přijato“, protože aplikace přijetí nevidí.
+KDE JE ZADÁNÍ VIDĚT:
+1) Účet → karta objednávky → zaškrtnout „jako spotřebitel“ → objeví se samostatné, předem nezaškrtnuté políčko se schváleným zněním. Odesílá se tlačítkem „Objednávka zavazující k platbě“. Kartu vidí jen přihlášený zákazník v prohlížeči; v ukázkovém účtu a v aplikaci z Google Play zůstává skrytá.
+2) Zásady a zpracovatelská smlouva (česky i anglicky): řádky služeb Resend a GitHub mají nové znění.
+3) Název „Kusovník: seznam dílů skříněk“ v českém záznamu v obchodě, v instalované webové aplikaci a na stránce bez připojení.
+
+Zrušené zrcadlení zákazník nepozná: potvrzení na obrazovce i e-maily zůstávají stejné.
 
 ## Plán
-1. web/texty.js: přidat klíče v obou jazycích (cs i en, stejné {proměnné}):
-   • paticka.kontakt „Kontakt a nahlášení obsahu“ / „Contact and content reports“,
-   • kontakt.titulek, kontakt.sekce_kontakt, kontakt.jazyky („Jazyky: čeština, angličtina“ / „Languages: Czech, English“), kontakt.provozovatel,
-   • kontakt.sekce_nahlasit „Nahlásit nezákonný obsah“ / „Report illegal content“,
-   • kontakt.odkaz, kontakt.duvod, kontakt.jmeno, kontakt.email, kontakt.dobra_vira, kontakt.veta, kontakt.pripravit „Připravit e-mail s oznámením“ / „Prepare the report e-mail“, kontakt.pripraveno, kontakt.zkopirovat „Zkopírovat text“ / „Copy the text“, kontakt.zkopirovano, kontakt.nove „Nové oznámení“ / „New report“,
-   • kontakt.predmet (předmět e-mailu „Oznámení nezákonného obsahu – Kusovník“ / „Illegal content report – Kusovník“) a popisky řádků těla e-mailu.
-2. Nový soubor web/kontakt.html (otevírá ho odkaz z patičky). Hlavička jako ostatní stránky: viewport, application-name, theme-color, styl.css, produkt.css, simtegen.js, texty.js a kontakt.js. Obsah má data-t atributy, kostra je hlavička a `main.obsah`, uvnitř `.mrizka` se sekcí Kontakt (s5) a formulářem (s7), plus `.nahlasit-chybu` v hlavičce. E-mail support@simtegen.com se do stránky přepíše doslova z data-manifest.json (kontakt_email) a vedle něj je komentář s odkazem na tento zdroj. Žádné barvy v HTML a žádný inline skript.
-3. Nový soubor web/kontakt.js (načítá ho kontakt.html). Funkce:
-   • SimteGen.formular(form) pro kontrolu polí,
-   • při platném odeslání sestaví prostý text oznámení: odkaz/ID, zdůvodnění, jméno, e-mail, věta o dobré víře, datum přes SimteGen.datum, popisky v jazyce stránky,
-   • otevře `location.href = "mailto:support@simtegen.com?subject=…&body=…"` (encodeURIComponent; tělo pod 2000 znaků díky maxlength polí),
-   • přepne na stav úspěchu s textem v poli jen pro čtení a tlačítky „Zkopírovat text“ (navigator.clipboard, když selže, označí text) a „Nové oznámení“, které vyčistí formulář,
-   • nic neposílá na /api, nic neukládá do localStorage ani cookies, nepoužívá confirm/alert.
-4. web/index.html, funkce paticka(): v české i anglické větvi přidat za „Odstoupení“ odkaz `<a href="kontakt.html">` s textem paticka.kontakt. Řádek s nápovědou se nemění (hlídá ho vykresli_napovedu.py). Jinde se index.html nemění; volání POST /api/navsteva, přihlašovací formulář, prázdný stav i ukázková data zůstávají.
-5. Nic se nemění v data-manifest.json, migracích, zásadách, functions/, play/ukazka.json ani .github/. Nevzniká žádná tabulka ani uložené pole, žádné volání ven a žádná cookie.
-6. SPEC.md přepsat na „Specifikace — build 22“ (číslo podle aktuální stavby) a stejně upravit README. Projít celý text a opravit zbytky jiných buildů, například „build 18“ v kroku 6 staré specifikace.
-7. Spustit python3 kontrola_jazyku.py, kontrola_manifestu.py a vizualni_kontrola.py. Kontrolovat: žádná čeština na kontakt.html?jazyk=en, jedno černé tlačítko, cíle aspoň 44 px, žádné vodorovné posouvání na 360–1440 px, Tab s viditelným fokusem.
+0. Znění ze zadání (viz odchylka 1):
+   • data-manifest.json, aplikace.nazev: „Kusovník: seznam dílů skříněk“,
+   • web/texty.js, objednavka.souhlas česky i anglicky, a text e-mailu ve functions/api/objednavka.js pro spotřebitele se zaškrtnutou žádostí: doslova podle advokáta,
+   • komentáře v objednavka.js a odstavec v README.md: místo § 1837 l) výslovná žádost podle § 1824a odst. 3.
+
+1. functions/api/objednavka.js, odstranit zrcadlení:
+   • v onRequestPost smazat volání zrcadliDoIssue a zápis issue_cislo do tabulky objednavky,
+   • z odpovědi vypustit pole zrcadlo; zůstane { id, stav: "nova", emaily }. Frontend toto pole u objednávky nečte,
+   • smazat celou funkci zrcadliDoIssue včetně volání api.github.com a čtení GITHUB_ISSUES_TOKEN a GITHUB_REPO.
+
+2. functions/api/objednavka.js, komentáře:
+   • v hlavičce nahradit část o GitHubu pravdivou větou: provozovatel dostane kopii e-mailem a firma si čekající objednávky načte podepsaným dotazem /api/k-fakturaci (jen číslo, měsíce a varianta),
+   • u VARIANTA_ZAKAZANE a ocistiVariantu vypustit zmínky o GitHub issue a Markdownu. Zůstane důvod, který platí dál: text z prohlížeče jde do e-mailu a do podkladů k faktuře, proto projdou jen znaky názvu varianty,
+   • samotné síto, výpočet ceny, kontroly, ukládání a oba e-maily se nemění.
+
+3. data-manifest.json, služba Resend, doplnit na konec:
+   • ucel: „odeslání objednávky provozovateli a potvrzení zákazníkovi, provozovateli včetně fakturačních údajů“,
+   • ucel_en: „sending the order to the operator and a confirmation to the customer, the operator's copy including billing details“,
+   • ostatní části obou textů zůstanou. Kromě názvu z kroku 0 a účelu služby GitHub (odchylka 4) se nic dalšího v manifestu nemění, zejména ne pravni_vydani.
+
+4. Přegenerovat, ne ručně:
+   • vykresli_zasady.py: změní se zasady.html, privacy.html, zpracovatelska-smlouva.html, data-processing-agreement.html a ZAZNAM_O_ZPRACOVANI.md,
+   • vykresli_aplikaci.py: nový název v manifest.webmanifest, offline.html, play/zaznam.json a play/BEZPECNOST_DAT.md.
+   Nemá-li stavitel příkazový řádek, spustí generátory firma po stavbě jako minule.
+
+5. README.md, odstavec „Objednávka předplatného je v aplikaci“: vypustit „do issue jen číslo a délka“ a „SimteGen na issue reaguje“, protože by to po kroku 1 nebyla pravda. Nově: firma se o objednávce dozví z kopie e-mailem a z podepsaného dotazu /api/k-fakturaci, pak přidělí číslo a spustí workflow Faktura. Odstavec o Schránce zůstává.
+
+6. uat/scenare.json, nový scénář „Název v obchodě a žádost spotřebitele…“: nový název, obě schválená znění, objednávka účtu B s uloženou žádostí a bez pole zrcadlo v odpovědi, účet A ji nevidí. Ostatní scénáře beze změny, mazání účtu zůstává poslední.
+
+7. play/co_je_noveho.txt: „Aplikace má v Google Play nový název: Kusovník: seznam dílů skříněk. V zásadách ochrany osobních údajů jsme zpřesnili, jaké e-maily vám aplikace posílá. Vaše zakázky, standard i kusovníky zůstávají beze změny.“ O objednávce se tu nepíše, protože text se ukazuje v Google Play.
+
+8. SPEC.md: přepsat na tuto specifikaci s číslem aktuální stavby v nadpisu i v textu. Z minulé verze ponechat jen otevřené výhrady právníka 4 (úložiště v prohlížeči) a 5 (lhůta k odstoupení). „Build 25“ u stránky Kontakt v README zůstává, tehdy vznikla.
+
+9. Kontroly:
+   • vyhledat v objednavka.js „github“, „issue“ a „zrcadl“ bez ohledu na velikost písmen: nula výskytů,
+   • porovnat se zadáním znak po znaku název, obě znění objednavka.souhlas a text e-mailu,
+   • spustit kontrola_manifestu.py, kontrola_jazyku.py, kontrola_migraci.py, bezpecnostni_kontrola.py a uat_kontrola.py,
+   • ověřit, že se proti main nezměnila žádná migrace ani pravni_vydani.
+
+DATOVÝ MODEL A RETENCE: beze změny, žádná migrace. Sloupec objednavky.issue_cislo v databázi zůstane, u nových objednávek bude prázdný. Tabulka hlaseni a její issue_cislo fungují dál. Nevzniká nový údaj, příjemce ani zpracování: e-maily s objednávkou aplikace posílá už dnes.
 
 ## Soubory
-- web/kontakt.html (nová; otevírá ji odkaz „Kontakt a nahlášení obsahu“ z patičky úvodu a Účtu)
-- web/kontakt.js (nový; načítá ho web/kontakt.html)
-- web/index.html (jen funkce paticka(): jeden odkaz v obou jazycích)
-- web/texty.js (nové klíče cs + en)
+- functions/api/objednavka.js (odstranění zrcadlení, text e-mailu, komentáře)
+- web/texty.js (objednavka.souhlas, cs a en)
+- data-manifest.json (aplikace.nazev, ucel a ucel_en služeb Resend a GitHub)
+- web/manifest.webmanifest, web/offline.html, play/zaznam.json, play/BEZPECNOST_DAT.md (přegeneruje vykresli_aplikaci.py)
+- web/zasady.html, web/privacy.html, web/zpracovatelska-smlouva.html, web/data-processing-agreement.html, ZAZNAM_O_ZPRACOVANI.md (přegeneruje vykresli_zasady.py)
+- README.md (odstavec o objednávce)
+- uat/scenare.json (jeden nový scénář)
+- play/co_je_noveho.txt
 - SPEC.md
-- README.md
+- Žádný nový soubor nevzniká.
 
 ## Rizika
-1. E-mail je na stránce zapsaný doslova. Když se kontakt_email v data-manifest.json změní, stránka ho sama nepřevezme. Zmírnění: komentář u adresy odkazuje na manifest. Automatickou kontrolu by šlo přidat jen do generátorů nebo CI, a na ty se nesahá.
-2. mailto: závisí na zařízení. Na notebooku bez poštovního programu se nic neotevře. Proto je ve stavu úspěchu vždy vidět text oznámení, tlačítko „Zkopírovat text“ a adresa.
-3. Podnět chtěl, aby oznámení odeslala aplikace a oznamovateli poslala potvrzení e-mailem. To se nestaví (viz vynechano). Formální soulad s DSA (potvrzení přijetí bez zbytečného odkladu) tak závisí na tom, že někdo na support@simtegen.com odpoví ručně.
-4. Patička má o jeden odkaz víc. Na 360 px se řádek drobných odkazů zalomí. vizualni_kontrola musí potvrdit, že nic nevyčnívá.
-5. Obsah zákazníků je soukromý a nikde se veřejně nezobrazuje, takže třetí strana má málo co nahlásit. Formulář bude používán zřídka. Je to povinnost, ne zdroj tržeb.
+1. Jak se firma dozví o objednávce: zůstává kopie e-mailem na kontaktní adresu a podepsaný dotaz /api/k-fakturaci, který vrací čekající objednávky za posledních 14 dní. Zrcadlení přitom podle kódu nic nevytváří už dnes, protože šablona token pro GitHub před objednávkou schová. Smazání tedy fakturaci nezhorší. Že se SimteGen na /api/k-fakturaci opravdu ptá, z tohoto repozitáře ověřit nejde. Před nasazením to potvrďte.
+
+2. Starší objednávky mohly na GitHubu vytvořit veřejné záznamy s číslem objednávky, délkou a variantou, bez údajů o zákazníkovi. Tato stavba je nemaže. Pokud existují, zavře nebo smaže je majitel.
+
+3. Účel služby Resend nezmiňuje e-maily s oznámením změn podmínek a zásad (viz odchylka 2).
+
+4. Text zásad, zpracovatelské smlouvy a záznamu o zpracování se změní bez nové verze a data, protože pravni_vydani se podle zadání nemění. Právník s tím nesouhlasí, před vydáním musí rozhodnout majitel (odchylka 5).
+
+5. Písmeno l) zůstane v komentáři migrace 0005_objednavky.sql a v .github. Migrace se podle zadání nemění, .github patří majiteli. Zákazník ani jedno nevidí.
+
+6. Potvrzovací e-mail je jen česky i pro zákazníka s anglickou aplikací. Je to dosavadní stav a schválené anglické znění e-mailu v zadání není.
+
+7. Název v obchodě se po vydání neukáže hned, Google změnu kontroluje. Anglický název „Kusovník: Cabinet Cutting List“ zůstává.
 
 ## Jak ověřit
-Telefon, odhlášený: otevřít kusovnik.simtegen.com, dole v patičce klepnout na „Kontakt a nahlášení obsahu“. Musí být vidět support@simtegen.com a „Jazyky: čeština, angličtina“. Klepnout na „Připravit e-mail s oznámením“ s prázdným formulářem: pod poli se objeví chyby a nic se neotevře. Vyplnit odkaz „ID zakázky 123“, zdůvodnění, jméno, e-mail a zaškrtnout prohlášení, pak znovu klepnout. Otevře se pošta s adresátem support@simtegen.com, předmětem „Oznámení nezákonného obsahu – Kusovník“ a všemi pěti údaji v těle. Stránka ukáže „Oznámení je připravené ve vaší poště.“ a „Zkopírovat text“.
-Přihlášený: menu Účet → patička → stejný odkaz.
-Notebook: stránka má dva sloupce (Kontakt vlevo, formulář vpravo). Bez poštovního programu tlačítko „Zkopírovat text“ zkopíruje oznámení.
-Anglicky (přepínač jazyka v Účtu nebo ?jazyk=en): všechny texty a tělo e-mailu jsou anglicky.
-Ve vývojářských nástrojích nesmí při odeslání odejít žádný požadavek na /api.
+Na náhledu stavby, v prohlížeči telefonu (ne v aplikaci z Google Play a ne v ukázkovém účtu, tam karta objednávky není):
+
+1. Přihlásit se, otevřít Účet a kartu objednávky, zaškrtnout „jako spotřebitel“. Objeví se nezaškrtnuté políčko „Výslovně žádám, aby placená služba začala…“ končící „(§ 1837 písm. a) občanského zákoníku).“ Porovnat se zadáním.
+2. Přepnout aplikaci do angličtiny a stejné políčko porovnat s anglickým zněním.
+3. Vyplnit vymyšlené fakturační údaje, zaškrtnout obě políčka a klepnout na „Objednávka zavazující k platbě“. Ukáže se potvrzení o přijetí jako dosud.
+4. Otevřít Zásady a najít řádek Resend: je tam „odeslání objednávky provozovateli a potvrzení zákazníkovi“, a to jen jednou. U GitHubu je evidence hlášení a vystavení faktury. Totéž v anglické verzi.
+5. Otevřít /manifest.webmanifest: název je „Kusovník: seznam dílů skříněk“.
+6. Poslat hlášení tlačítkem Nahlásit chybu: v Účtu se objeví v seznamu jako dřív.
+7. Otevřít zakázku a vygenerovat kusovník: funguje jako dřív.
+
+Co náhled neukáže: e-maily neposílá a token pro GitHub nemá. Text e-mailu a zmizení zrcadlení se proto ověří čtením functions/api/objednavka.js (krok 9). Po nasazení to potvrdí první skutečná objednávka: přijde kopie na kontaktní adresu a v repozitáři nevznikne záznam „Objednávka č.“.
 
 ## Akceptační scénáře (CI je spustí proti API)
-- Nepřihlášený návštěvník — klepne na úvodu v patičce na „Kontakt a nahlášení obsahu“ — vidí e-mail support@simtegen.com, jazyky čeština a angličtina a formulář „Nahlásit nezákonný obsah“.
-- Oznamovatel — odešle formulář bez zaškrtnutého prohlášení o dobré víře nebo s neplatným e-mailem — vidí chybu pod daným polem a vyplněný text mu zůstane.
-- Oznamovatel — vyplní odkaz nebo ID, zdůvodnění, jméno, e-mail, potvrdí prohlášení a klepne na „Připravit e-mail s oznámením“ — vidí ve své poště e-mail na support@simtegen.com se všemi údaji a na stránce stav „Oznámení je připravené ve vaší poště“ s tlačítkem „Zkopírovat text“, a žádný požadavek na /api neodejde.
-- Přihlášený truhlář ve zkušebním období — otevře Účet a v patičce odkaz na kontakt, pak se vrátí a vygeneruje kusovník své zakázky — vidí kontaktní stránku a kusovník s deskami a policemi stejně jako před změnou.
-- Účet B — vyžádá si seznam zakázek a kusovník podle id zakázky účtu A — neuvidí zakázky ani kusovníky účtu A (prázdný seznam nebo 404) a kontaktní stránka mu žádná data jiného účtu neukáže.
+- Spotřebitel z účtu B — odešle objednávku Standard na 1 měsíc za 449 Kč se zaškrtnutou žádostí o zahájení — vidí objednávku přijatou s uloženou žádostí a odpověď serveru už neobsahuje údaj o zrcadlení.
+- Účet A — otevře své objednávky poté, co objednal účet B — neuvidí objednávku účtu B.
+- Zákazník s českou i anglickou aplikací — načte texty aplikace — vidí přesně schválené znění žádosti s § 1837 písm. a), anglicky Section 1837(a), a nikde staré znění o ztrátě práva.
+- Návštěvník — otevře údaje instalovatelné aplikace (manifest.webmanifest) — vidí název „Kusovník: seznam dílů skříněk“ a krátký název „Kusovník“.
+- Přihlášený truhlář — otevře zakázku a vygeneruje kusovník — vidí stejné díly a rozměry jako před změnou.
+- Účet B — vyžádá si zakázku a kusovník účtu A — neuvidí žádná data účtu A.
 
-## Odchylky od schválené specifikace (build 25, drobné)
-1. **Cesta zpět.** Stránka má menu jako Nápověda: „Zpět do aplikace“, „Kontakt“ a „Nahlásit chybu“. Bez menu by na tabletu a notebooku nebylo vidět „Nahlásit chybu“ (styl.css ho z hlavičky na širších obrazovkách schovává). Na telefonu je „Zpět do aplikace“ ve spodním menu, proto hlavička nemá ještě druhou šipku zpět.
-2. **Řádky kontaktu** jsou popisek a hodnota (Jazyky → čeština, angličtina), ne jedna věta „Jazyky: čeština, angličtina“. Klíče: kontakt.jazyky_stitek a kontakt.jazyky, podobně e-mail a provozovatel.
-3. **Bez meta theme-color** v kontakt.html: barva zapsaná v HTML je proti DESIGN.md (CI).
-4. **Adresa ve dvou souborech:** support@simtegen.com je doslova v kontakt.html i kontakt.js (komentář v obou odkazuje na kontakt_email v manifestu).
-5. **Navíc podle pravidel stavby:** téma v napoveda.json (česky i anglicky), odstavec v README.md a scénář v uat/scenare.json (stránka /kontakt je veřejná, obsahuje e-mail, jazyky a formulář; kontakt.js nevolá /api, neukládá do localStorage ani cookies).
-6. **Délka e-mailu:** tělo může mít s 1500 znaky zdůvodnění přes 2000 znaků. Kdyby ho některý poštovní program zkrátil, celý text je ve stavu úspěchu ke zkopírování.
+## Odchylky od schválené specifikace (build 38)
+1. **Znění nebyla hotová.** Schválená specifikace počítala s tím, že název, znění od advokáta a komentáře k § 1837 už ve větvi jsou. Větev ale vychází z main, kam se build 36 nedostal, a měla znění původní. Doplněny jsou proto podle zadání majitele (krok 0) a s nimi celý akceptační scénář.
+2. **Resend.** Ze stejného důvodu ve větvi nebyl ani text právníka z buildu 36, takže se nic nenahrazovalo, jen doplnilo. Právník tehdy přidal i „oznámení změn podmínek a zásad“; zadání to nežádá, proto to v účelu není. **Majitel:** rozhodnout, zda doplnit.
+3. **Generátory a kontroly** z kroků 4 a 9 stavitel nespustil, nemá příkazový řádek. Spouští je firma po stavbě.
+4. **GitHub a faktury (výhrada právníka).** Workflow Faktura běží na serverech GitHubu (`.github/workflows/faktura.yml`, `ubuntu-latest`) a čte tam fakturační údaje a e-mail účtu. Manifest o tom mlčel a tvrdil, že GitHub e-mail a jméno nevidí. Účel služby GitHub to teď říká česky i anglicky a slib o šifrování omezuje na hlášení. Postup sám se nemění. E-mail účtu čtou i další skripty v `.github/nastroje` (potvrzení platby, upomínka faktury, upozornění na konec období a odpovědi na hlášení); výhrada je nejmenovala a účel je zatím neuvádí. **Právník:** rozhodnout, zda je doplnit.
+5. **Verze a účinnost právních textů (výhrada právníka, NEVYŘEŠENO).** Právník chce pro změněné zásady, zpracovatelskou smlouvu a záznam o zpracování nové verze a u zásad účinnost nejméně 30 dní po vydání. Stavitel to nezměnil: zadání majitele i pravidla stavby úpravu `pravni_vydani` zakazují, razítko píše firma a kontrola vyžaduje verzi shodnou s `VERZE_DOKUMENTU` ve `vykresli_zasady.py` ze šablony. Právník výhradu zopakoval pro všechny tři dokumenty; u smlouvy žádá i lhůtu oznámení a předchozí verzi (`drive`).
+   • Proč to nejde v této větvi: číslo verze na stránkách bere generátor z `VERZE_DOKUMENTU`, ne z manifestu. Razítko s jinou verzí kontrola (`vydani_nesedi`) odmítne a u smlouvy a záznamu odmítne i samotnou změnu data. Vlastní verzi pro změnu účelů v manifestu jednoho produktu šablona neumí.
+   • **Majitel, před vydáním:** povolit změnu `pravni_vydani`, kterou zadání zakazuje.
+   • **Firma, před vydáním:** v šabloně přidat nové verze zásad, smlouvy a záznamu; u zásad a smlouvy věcné, se shrnutím změny česky i anglicky. Pak spustit generátor s novým razítkem. Při vydání 23. 12. 2026 mohou zásady i smlouva platit nejdříve od 22. 1. 2027, prakticky od 27. 1. 2027 společně s podmínkami.
+   • Samotný odklad účinnosti zásad (`posun` v `vydani()`) kontrola připouští a vyřešil by lhůtu, ne ale dvě znění pod verzí 2.9 ani smlouvu.
 
-> **BLOKUJE DOKONČENÍ — čeká na SimteGen, ne na stavitele:** výhrada majitele (zkušební doba 14 dní ve `web/cenik.json`) se nedá splnit ze strany stavitele. Stavitel soubor nastavil na 14 v každém kole od pokynu majitele a po každém běhu byl ve větvi zase na 30, protože ho přepisuje zápis ceníku SimteGenu ze zdroje mimo repozitář. **Krok pro SimteGen:** ve zdroji schváleného ceníku Kusovníku nastavte `zkusebni_dni: 14` a `web/cenik.json` zapište do této větve. Hotovo je, až `kusovnik.simtegen.com/cenik.json` končí `"zkusebni_dni": 14`.
-
-## Výhrady právníka k recenzi buildu 25 — vráceno majiteli a šabloně
-Žádná z výhrad se netýká stránky Kontakt a nahlášení obsahu. Majitel rozhodl, že platí 14 dní a chybný je údaj 30 dní v ceníku (bod 1). K bodu 2 přibyl test. Body 2 a 4 vycházejí z automaticky vytažených „faktů“, které kódu neodpovídají. Body 3–6 míří na soubory, které stavitel podle pravidel stavby neupravuje: právní texty generované ze šablony, `pravni_vydani` (zapisuje firma) a popisy v manifestu, tedy zásady. Ty vracím majiteli a šabloně. Ke každé výhradě je níž stav ověřený v kódu.
-
-1. **Zkušební doba 30 dní ve `web/cenik.json`** — NEVYŘEŠENO, oprava se nedrží. Majitel rozhodl, že platí 14 dní. `predplatne.js`, `web/index.html`, manifest, podmínky i Google Play mají 14, ceny se nemění. Stavitel nastavil v `web/cenik.json` `zkusebni_dni` na 14 v každém kole od pokynu majitele, a pokaždé byl soubor po jeho běhu znovu na 30. Ve větvi nebyla změna ani jednou. `web/cenik.json` zapisuje SimteGen ze zdroje mimo repozitář a stavitel ho nemůže změnit ani commitnout (commit dělá systém po něm). V pracovním adresáři je teď opět 14. Pokud v diffu tohoto buildu `web/cenik.json` se 14 není, přepsal ho SimteGen znovu. **SimteGen:** nastavte `zkusebni_dni: 14` ve zdroji schváleného ceníku a zapište `web/cenik.json` znovu. Ověření: `kusovnik.simtegen.com/cenik.json` končí `"zkusebni_dni": 14`.
-2. **Mazání tabulky `odstoupeni` a dalších při smazání účtu** — chybu jsem nenašel, test jsem doplnil. `functions/api/ucet/smazat.js` nemá výčet tabulek. Přes `tabulkySUzivatelem` (`spolecne.js`, dotaz do `sqlite_master`) smaže každou tabulku se sloupcem `uzivatel_id`, a to stejnou funkcí, jakou bere export. Navíc mají `odstoupeni` (0980), `zkusebni_doba` a `upominky` (0920) v migraci `ON DELETE CASCADE` na `uzivatele`. Nový poslední scénář v `uat/scenare.json` („Smazání účtu smaže všechny tabulky s uzivatel_id“):
-   - účet A vyplní zakázku, stěnu, skříňku, kusovník, standard, materiál a hlášení;
-   - export musí obsahovat všechna tato data a sekce `odstoupeni`, `hlaseni`, `objednavky`, `play_nakupy`, `predplatne`, `standardy`, `upominky` a `zkusebni_doba`. Smazání pracuje se stejným seznamem tabulek;
-   - po `POST /api/ucet/smazat` je A odhlášený, export vrací 401 a zakázka ani kusovník nejsou dostupné.
-
-   Přímý počet řádků v D1 API ověřit neumí. Scénář musí zůstat poslední, protože účet A po něm neexistuje. Recenze dál hlásí „tabulky, které kód maže“ podle pevného výčtu, jenže `smazat.js` (ze šablony, neupravuje se) maže obecně, takže takový výčet nemá. **Šablona:** naučit kontrolu číst `tabulkySUzivatelem`.
-3. **Účinnost podmínek 2.6 od zveřejnění vs. čl. 10 (oznámení 30 dní předem)** — rozpor platí. `pravni_vydani` zapisuje firma a podmínky generuje `vykresli_zasady.py` ze šablony. **Majitel a šablona:** nastavit účinnost 21. 1. 2027, nebo v podmínkách výslovně omezit okamžitou účinnost na části ve prospěch zákazníka nebo vyžadované zákonem.
-4. **Úložiště v prohlížeči `data-koncept:zakazka`** — nepotvrzeno. Takový klíč v kódu není a žádná stránka ve `web/` nemá `data-koncept`. Řetězec pochází z komentáře v `web/simtegen.js` (ř. 2228, „Koncept: jen `<form data-koncept="zakazka">`“). Soubor je ze šablony a stavitel ho neupravuje; kontrola recenze ho mylně čte jako použití. **Šablona:** v komentáři použít jiný příklad, nebo ho z kontroly vynechat. Zakázka se drží pod klíčem `rozpracovana-zakazka` (`web/index.html`, `KLIC_KONCEPTU`), přesně jak je v manifestu a zásadách. Maže se po uložení na server, po smazání zakázky, po odhlášení i po smazání účtu. **Platná část:** koncept obsahuje celou zakázku včetně označení koncového zákazníka a popis v manifestu to neříká. Doplnit „může obsahovat označení vašeho zákazníka“ znamená změnit zásady, a to je mimo rozsah stavby. **Majitel:** schválit doplnění popisu.
-5. **Lhůta k odstoupení ve formuláři a v čl. 4 podmínek** — platí pro text, ne pro kód. Tlačítko pro odstoupení (`functions/api/odstoupeni.js`) nabízí jen placené smlouvy (fakturační objednávku nebo nákup v Google Play), a to 14 dní od jejich uzavření, ne od založení účtu. Formulář („Datum uzavření smlouvy (založení účtu)“) i čl. 4 generuje `vykresli_zasady.py` ze šablony. **Šablona:** doplnit, že u předplatného běží lhůta ode dne objednávky nebo nákupu, a pole přejmenovat.
-6. **`odstoupeni.hlaseni_id` a jméno v hlášení** — jméno se neukládá. Text hlášení píše kód (`textHlaseni` v `functions/api/odstoupeni.js`): smlouva, čas a číslo odstoupení, bez jména. Jméno jde jen do dvou e-mailů s potvrzením, takže tvrzení zásad platí. **Platná část:** pole manifestu neuvádí odkaz na hlášení podpory. Záznam `odstoupeni` v manifestu dodává šablona. **Šablona:** doplnit „odkaz na hlášení podpory“ do `pole` (cs i en).
+## Otevřené výhrady právníka z buildu 25
+- **4. Úložiště v prohlížeči.** Rozepsaná zakázka (`rozpracovana-zakazka`) může obsahovat označení koncového zákazníka a popis v manifestu to neříká. Doplnění mění zásady. **Majitel:** schválit.
+- **5. Lhůta k odstoupení.** Formulář uvádí „Datum objednání předplatného“. Čl. 4 podmínek dál říká jen „ode dne jejího uzavření“, bez upřesnění, že u předplatného jde o den objednávky nebo nákupu. **Šablona:** zvážit doplnění.
 
 _Schvaluje se přes ARGA (simtegen_approve_spec) nebo na mini PC._

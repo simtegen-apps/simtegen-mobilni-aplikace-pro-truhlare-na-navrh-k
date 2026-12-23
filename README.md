@@ -28,12 +28,14 @@ s primární instancí v EU a hotová GDPR API. Pravidla:
   stavbě, takže nová verze právního balíku dojde do každého produktu.
 - **Objednávka předplatného je v aplikaci** (`POST /api/objednavka`):
   rozsah, délka a cena před tlačítkem, tlačítko „Objednávka zavazující
-  k platbě“, u spotřebitele zvláštní souhlas se zahájením před 14denní
-  lhůtou (§ 1837 l) s potvrzením e-mailem. Fakturační údaje zůstávají
-  v databázi produktu (kopie e-mailem na `KONTAKT_EMAIL` z manifestu), do
-  issue jen číslo a délka. Ceník do aplikace dodá stavitel ze schválené
-  ceny (`window.CENIK`). **Fakturu vystaví firma sama:** SimteGen na issue
-  reaguje, přidělí číslo a částku (ze schválené ceny) a spustí workflow
+  k platbě“, u spotřebitele zvláštní žádost o zahájení před 14denní
+  lhůtou (§ 1824a odst. 3) s potvrzením e-mailem; právo odstoupit zaniká až
+  úplným poskytnutím služby (§ 1837 písm. a). Fakturační údaje zůstávají
+  v databázi produktu (kopie e-mailem na `KONTAKT_EMAIL` z manifestu).
+  Ceník do aplikace dodá stavitel ze schválené ceny (`window.CENIK`).
+  **Fakturu vystaví firma sama:** o objednávce se dozví z kopie e-mailem
+  a z podepsaného dotazu `/api/k-fakturaci` (jen číslo, měsíce a varianta),
+  přidělí číslo a částku (ze schválené ceny) a spustí workflow
   **Faktura** v repu šablony (`.github/nastroje/faktura.py`: PDF s QR
   platbou, e-mail zákazníkovi, kopie firmě, objednávka `fakturovana`).
   Platbu potvrdí majitel jednou větou („zaplaceno“ přes ARGA) → workflow

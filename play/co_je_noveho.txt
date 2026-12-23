@@ -1,1 +1,1 @@
-Aplikace je přehlednější: kratší texty, jednodušší úvodní obrazovka a menu až po přihlášení. Jazyk se nastaví sám podle telefonu, ručně ho změníte v Účtu v řádku Jazyk. Vaše zakázky, standard i kusovníky zůstávají beze změny.
+Aplikace má v Google Play nový název: Kusovník: seznam dílů skříněk. V zásadách ochrany osobních údajů jsme zpřesnili, jaké e-maily vám aplikace posílá. Vaše zakázky, standard i kusovníky zůstávají beze změny.
