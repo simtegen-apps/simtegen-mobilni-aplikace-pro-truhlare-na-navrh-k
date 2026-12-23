@@ -704,6 +704,48 @@
       ]
     },
     {
+      "nazev": "Název v obchodě a žádost spotřebitele o zahájení služby ve schváleném znění",
+      "kroky": [
+        {
+          "jako": "nikdo",
+          "pozadavek": "GET /manifest.webmanifest",
+          "ocekavam": 200,
+          "obsahuje": ["\"name\": \"Kusovník: seznam dílů skříněk\"", "\"short_name\": \"Kusovník\""]
+        },
+        {
+          "jako": "nikdo",
+          "pozadavek": "GET /texty.js",
+          "ocekavam": 200,
+          "obsahuje": [
+            "Výslovně žádám, aby placená služba začala před uplynutím 14denní lhůty pro odstoupení. Beru na vědomí, že při odstoupení v této lhůtě uhradím poměrnou část ceny a že poskytnutím služby v plném rozsahu právo na odstoupení zaniká (§ 1837 písm. a) občanského zákoníku).",
+            "I expressly request that the paid service start before the 14-day withdrawal period ends. I understand that if I withdraw within this period I will pay a proportionate part of the price, and that the right to withdraw ends once the service has been fully provided (Section 1837(a) of the Czech Civil Code)."
+          ],
+          "neobsahuje": ["právo na odstoupení ztrácím", "lose the right to withdraw"]
+        },
+        {
+          "jako": "B",
+          "pozadavek": "POST /api/objednavka",
+          "telo": { "mesice": 1, "varianta": "standard", "cena_czk": 449,
+                    "fakturace": "UAT-faktura-B, Dílenská 2, Brno",
+                    "spotrebitel": true, "souhlas_zahajeni": true },
+          "ocekavam": 200,
+          "uloz": { "objednavka": "id" }
+        },
+        {
+          "jako": "B",
+          "pozadavek": "GET /api/objednavka",
+          "ocekavam": 200,
+          "obsahuje": ["\"id\":{objednavka},", "\"spotrebitel\":1", "\"souhlas_zahajeni\":1"]
+        },
+        {
+          "jako": "A",
+          "pozadavek": "GET /api/objednavka",
+          "ocekavam": 200,
+          "neobsahuje": ["\"id\":{objednavka},", "\"souhlas_zahajeni\":1"]
+        }
+      ]
+    },
+    {
       "nazev": "Smazání účtu smaže všechny tabulky s uzivatel_id (musí zůstat poslední — účet A po něm neexistuje)",
       "kroky": [
         {

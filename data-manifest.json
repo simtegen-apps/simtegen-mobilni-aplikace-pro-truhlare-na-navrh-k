@@ -358,7 +358,7 @@
   ],
   "aplikace": {
     "balicek": "cz.simtegen.kusovnik",
-    "nazev": "Kusovník pro truhláře",
+    "nazev": "Kusovník: seznam dílů skříněk",
     "kratky_nazev": "Kusovník",
     "popis": "Návrh kuchyní u zákazníka a kusovník desek pro nářezové centrum.",
     "otisky": [
@@ -455,13 +455,14 @@
       "oznameno": "2.6"
     },
     "podminky": {
-      "verze": "2.8",
+      "verze": "2.9",
       "od": "2027-01-27",
-      "vydano": "2026-12-20",
+      "vydano": "2026-12-23",
       "drive": "2.7",
       "casti": [
         "ukonceni_play"
-      ]
+      ],
+      "oznameno": "2.8"
     },
     "dpa": {
       "verze": "2.8",

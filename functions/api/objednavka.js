@@ -4,8 +4,8 @@ import "../../zamek.js";
 // The legal shape comes from the terms (čl. 3 and 4): the customer sees the
 // scope, length and total price, presses a button labelled "Objednávka
 // zavazující k platbě", and — being a consumer — may tick a SEPARATE
-// consent to start the paid service before the 14-day withdrawal window
-// closes (§ 1837 l). Without that tick a consumer's paid period starts
+// express request to start the paid service before the 14-day withdrawal
+// window closes (§ 1824a (3)). Without that tick a consumer's paid period starts
 // only after 14 days; a business customer has no such window.
 //
 // The price is NOT taken from the request: it is computed from the approved
@@ -14,7 +14,7 @@ import "../../zamek.js";
 // customer typed instead of the one they were shown.
 //
 // Money still never flows through the app: the customer gets a
-// confirmation "in textual form" (the § 1837 l record), the operator a
+// confirmation "in textual form" (the § 1824a (3) record), the operator a
 // copy with the billing details. The GitHub mirror carries only the order
 // number, the months and the variant name — no account, no billing data —
 // and is what the firm (SimteGen) reacts to: it dispatches the Faktura
@@ -199,9 +199,7 @@ async function posliEmaily(env, zakaznik, o) {
     + (o.cena ? `, cena ${o.cena} Kč` : "") + `, objednávka č. ${o.id}.`;
   const souhlasText = o.spotrebitel
     ? (o.souhlas
-      ? "Udělil(a) jste výslovný souhlas se zahájením poskytování placené služby před uplynutím " +
-        "14denní lhůty pro odstoupení a byl(a) jste poučen(a), že tím právo na odstoupení ztrácíte " +
-        "(§ 1837 písm. l) občanského zákoníku)."
+      ? "Výslovně jste požádal(a) o zahájení placené služby před uplynutím 14denní lhůty pro odstoupení (§ 1824a odst. 3 občanského zákoníku). Odstoupíte-li v této lhůtě, uhradíte poměrnou část ceny za službu poskytnutou do odstoupení; poskytnutím služby v plném rozsahu právo na odstoupení zaniká (§ 1837 písm. a) občanského zákoníku)."
       : "Souhlas se zahájením před uplynutím 14denní lhůty jste neudělil(a) — placená služba začne " +
         "po uplynutí 14 dnů; do té doby můžete odstoupit bez sankce.")
     : "";

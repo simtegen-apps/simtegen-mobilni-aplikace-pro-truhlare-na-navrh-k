@@ -106,4 +106,17 @@ Na náhledu stavby, v prohlížeči telefonu (ne v aplikaci z Google Play a ne v
 - Přihlášený truhlář — otevře zakázku a vygeneruje kusovník — vidí stejné díly a rozměry jako před změnou.
 - Účet B — vyžádá si zakázky a kusovník účtu A — neuvidí žádná data účtu A.
 
+## Vynecháno: kde starý odkaz na § 1837 zůstává
+- `.github` (komentáře v `nastroje/platba.py` a `workflows/metriky.yml`): složka patří člověku, opraví majitel, nejlépe v šabloně.
+- `vykresli_zasady.py` (komentář generátoru): infrastruktura šablony, každá stavba ji přepíše. Opraví SimteGen v šabloně.
+
+## Odchylky od schválené specifikace (build 36)
+1. **Archiv podmínek 2.1 už v repozitáři není.** Obnova šablony ho mezitím nahradila zněním 2.7, které odkazuje na písmeno a). Platné podmínky mají verzi 2.8, ne 2.6; jejich čl. 4 novému znění odpovídá stejně.
+2. **Kontroly z kroku 9 stavitel nespustil**, protože nemá příkazový řádek. Generátory a kontroly spouští firma po stavbě. Jednorázová zkouška odeslaného e-mailu neproběhla; jeho text se ověřuje čtením `posliEmaily` ve `functions/api/objednavka.js`.
+
+## Otevřené výhrady právníka z buildu 25
+Výhrady 3 (účinnost podmínek) a 6 (hlášení podpory u odstoupení) mezitím vyřešila šablona: podmínky 2.8 platí od 27. 1. 2027 a manifest hlášení uvádí. Zbývá:
+- **4. Úložiště v prohlížeči.** Rozepsaná zakázka (`rozpracovana-zakazka`) může obsahovat označení koncového zákazníka a popis v manifestu to neříká. Doplnění mění zásady. **Majitel:** schválit.
+- **5. Lhůta k odstoupení.** Formulář už uvádí „Datum objednání předplatného“. Čl. 4 podmínek dál říká jen „ode dne jejího uzavření“, bez upřesnění, že u předplatného jde o den objednávky nebo nákupu. **Šablona:** zvážit doplnění.
+
 _Schvaluje se přes ARGA (simtegen_approve_spec) nebo na mini PC._
