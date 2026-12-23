@@ -1,6 +1,6 @@
 # Specifikace — build 38
 
-Objednávka předplatného se přestane zrcadlit na GitHub: z functions/api/objednavka.js zmizí celý kód i komentáře o něm a GitHub zůstane jen pro hlášení. U služby Resend dostane manifest vaše znění o odeslání objednávky a potvrzení, česky i anglicky, a právní stránky se přegenerují. Název v obchodě, obě advokátem schválená znění i komentáře k § 1837 v objednavka.js už ve větvi jsou doslova podle zadání, takže se jen zkontrolují a nepřepisují.
+Objednávka předplatného se přestane zrcadlit na GitHub: z functions/api/objednavka.js zmizí celý kód i komentáře o něm a GitHub zůstane jen pro hlášení. U služby Resend dostane manifest vaše znění o odeslání objednávky a potvrzení, česky i anglicky, a právní stránky se přegenerují. Aplikace dostane v českém obchodě název „Kusovník: seznam dílů skříněk“ a žádost spotřebitele i potvrzovací e-mail doslovné znění od advokáta.
 
 ## Placená hodnota (proč přijde druhý nákup)
 Beze změny: truhlář platí předplatné za to, že z kuchyně nakreslené u zákazníka dostane hotový kusovník pro nářezové centrum, a vrací se s každou další zakázkou, protože staví na uložených zakázkách a standardu své dílny.
@@ -24,9 +24,10 @@ KDE JE ZADÁNÍ VIDĚT:
 Zrušené zrcadlení zákazník nepozná: potvrzení na obrazovce i e-maily zůstávají stejné.
 
 ## Plán
-STAV VĚTVE (ověřeno čtením)
-- Hotovo, jen zkontrolovat: aplikace.nazev a soubory z něj generované; objednavka.souhlas česky i anglicky; text e-mailu pro spotřebitele se zaškrtnutou žádostí; komentáře v objednavka.js (odkazují na § 1824a odst. 3, písmeno l) v nich není).
-- Zbývá: zrcadlení objednávky v objednavka.js a znění účelu služby Resend.
+0. Znění ze zadání (viz odchylka 1):
+   • data-manifest.json, aplikace.nazev: „Kusovník: seznam dílů skříněk“,
+   • web/texty.js, objednavka.souhlas česky i anglicky, a text e-mailu ve functions/api/objednavka.js pro spotřebitele se zaškrtnutou žádostí: doslova podle advokáta,
+   • komentáře v objednavka.js a odstavec v README.md: místo § 1837 l) výslovná žádost podle § 1824a odst. 3.
 
 1. functions/api/objednavka.js, odstranit zrcadlení:
    • v onRequestPost smazat volání zrcadliDoIssue a zápis issue_cislo do tabulky objednavky,
@@ -38,19 +39,19 @@ STAV VĚTVE (ověřeno čtením)
    • u VARIANTA_ZAKAZANE a ocistiVariantu vypustit zmínky o GitHub issue a Markdownu. Zůstane důvod, který platí dál: text z prohlížeče jde do e-mailu a do podkladů k faktuře, proto projdou jen znaky názvu varianty,
    • samotné síto, výpočet ceny, kontroly, ukládání a oba e-maily se nemění.
 
-3. data-manifest.json, služba Resend. Větve se už dotkl právník a objednávku tam popsal jinými slovy. Aby v zásadách nestálo totéž dvakrát, tato část se nahradí vaším zněním a zůstane údaj o fakturačních údajích:
-   • ucel: místo „potvrzení objednávky předplatného zákazníkovi a jeho kopie provozovateli (včetně fakturačních údajů)“ napsat „odeslání objednávky provozovateli a potvrzení zákazníkovi, provozovateli včetně fakturačních údajů“,
-   • ucel_en: místo „confirmation of a subscription order to the customer and a copy of it to the operator (including billing details)“ napsat „sending the order to the operator and a confirmation to the customer, the operator's copy including billing details“,
-   • ostatní části obou textů zůstanou. Nic dalšího v manifestu se nemění, zejména ne pravni_vydani, aplikace a služba GitHub.
+3. data-manifest.json, služba Resend, doplnit na konec:
+   • ucel: „odeslání objednávky provozovateli a potvrzení zákazníkovi, provozovateli včetně fakturačních údajů“,
+   • ucel_en: „sending the order to the operator and a confirmation to the customer, the operator's copy including billing details“,
+   • ostatní části obou textů zůstanou. Kromě názvu z kroku 0 se nic dalšího v manifestu nemění, zejména ne pravni_vydani a služba GitHub.
 
 4. Přegenerovat, ne ručně:
    • vykresli_zasady.py: změní se zasady.html, privacy.html, zpracovatelska-smlouva.html, data-processing-agreement.html a ZAZNAM_O_ZPRACOVANI.md,
-   • vykresli_aplikaci.py: změna se nečeká, název už je propsaný.
+   • vykresli_aplikaci.py: nový název v manifest.webmanifest, offline.html, play/zaznam.json a play/BEZPECNOST_DAT.md.
    Nemá-li stavitel příkazový řádek, spustí generátory firma po stavbě jako minule.
 
 5. README.md, odstavec „Objednávka předplatného je v aplikaci“: vypustit „do issue jen číslo a délka“ a „SimteGen na issue reaguje“, protože by to po kroku 1 nebyla pravda. Nově: firma se o objednávce dozví z kopie e-mailem a z podepsaného dotazu /api/k-fakturaci, pak přidělí číslo a spustí workflow Faktura. Odstavec o Schránce zůstává.
 
-6. uat/scenare.json, scénář „Název v obchodě a žádost spotřebitele…“: ke kroku, kde účet B odesílá objednávku, přidat „neobsahuje“: ["zrcadlo"]. Ostatní scénáře beze změny, mazání účtu zůstává poslední.
+6. uat/scenare.json, nový scénář „Název v obchodě a žádost spotřebitele…“: nový název, obě schválená znění, objednávka účtu B s uloženou žádostí a bez pole zrcadlo v odpovědi, účet A ji nevidí. Ostatní scénáře beze změny, mazání účtu zůstává poslední.
 
 7. play/co_je_noveho.txt: „Aplikace má v Google Play nový název: Kusovník: seznam dílů skříněk. V zásadách ochrany osobních údajů jsme zpřesnili, jaké e-maily vám aplikace posílá. Vaše zakázky, standard i kusovníky zůstávají beze změny.“ O objednávce se tu nepíše, protože text se ukazuje v Google Play.
 
@@ -65,21 +66,23 @@ STAV VĚTVE (ověřeno čtením)
 DATOVÝ MODEL A RETENCE: beze změny, žádná migrace. Sloupec objednavky.issue_cislo v databázi zůstane, u nových objednávek bude prázdný. Tabulka hlaseni a její issue_cislo fungují dál. Nevzniká nový údaj, příjemce ani zpracování: e-maily s objednávkou aplikace posílá už dnes.
 
 ## Soubory
-- functions/api/objednavka.js (odstranění zrcadlení, komentáře)
-- data-manifest.json (jen ucel a ucel_en služby Resend)
+- functions/api/objednavka.js (odstranění zrcadlení, text e-mailu, komentáře)
+- web/texty.js (objednavka.souhlas, cs a en)
+- data-manifest.json (aplikace.nazev, ucel a ucel_en služby Resend)
+- web/manifest.webmanifest, web/offline.html, play/zaznam.json, play/BEZPECNOST_DAT.md (přegeneruje vykresli_aplikaci.py)
 - web/zasady.html, web/privacy.html, web/zpracovatelska-smlouva.html, web/data-processing-agreement.html, ZAZNAM_O_ZPRACOVANI.md (přegeneruje vykresli_zasady.py)
 - README.md (odstavec o objednávce)
-- uat/scenare.json (jedna podmínka v existujícím scénáři)
+- uat/scenare.json (jeden nový scénář)
 - play/co_je_noveho.txt
 - SPEC.md
-- Žádný nový soubor nevzniká. web/texty.js se jen kontroluje, znění už sedí.
+- Žádný nový soubor nevzniká.
 
 ## Rizika
 1. Jak se firma dozví o objednávce: zůstává kopie e-mailem na kontaktní adresu a podepsaný dotaz /api/k-fakturaci, který vrací čekající objednávky za posledních 14 dní. Zrcadlení přitom podle kódu nic nevytváří už dnes, protože šablona token pro GitHub před objednávkou schová. Smazání tedy fakturaci nezhorší. Že se SimteGen na /api/k-fakturaci opravdu ptá, z tohoto repozitáře ověřit nejde. Před nasazením to potvrďte.
 
 2. Starší objednávky mohly na GitHubu vytvořit veřejné záznamy s číslem objednávky, délkou a variantou, bez údajů o zákazníkovi. Tato stavba je nemaže. Pokud existují, zavře nebo smaže je majitel.
 
-3. Znění u Resendu: zadání říká „doplň“, ale právník mezitím totéž doplnil jinými slovy. Plán jeho část nahrazuje vaším zněním, aby se v zásadách neopakovala. Chcete-li ponechat znění právníka, krok 3 se vynechá a zásady se nezmění vůbec.
+3. Účel služby Resend nezmiňuje e-maily s oznámením změn podmínek a zásad (viz odchylka 2).
 
 4. Text zásad a zpracovatelské smlouvy se změní bez nové verze a data, protože pravni_vydani se podle zadání nemění. Kontrola to připouští: verze šablony je stejná a razítko se musí shodovat s main. Věcně jde o přesnější popis toho, co aplikace už dělá.
 
@@ -109,5 +112,14 @@ Co náhled neukáže: e-maily neposílá a token pro GitHub nemá. Text e-mailu 
 - Návštěvník — otevře údaje instalovatelné aplikace (manifest.webmanifest) — vidí název „Kusovník: seznam dílů skříněk“ a krátký název „Kusovník“.
 - Přihlášený truhlář — otevře zakázku a vygeneruje kusovník — vidí stejné díly a rozměry jako před změnou.
 - Účet B — vyžádá si zakázku a kusovník účtu A — neuvidí žádná data účtu A.
+
+## Odchylky od schválené specifikace (build 38)
+1. **Znění nebyla hotová.** Schválená specifikace počítala s tím, že název, znění od advokáta a komentáře k § 1837 už ve větvi jsou. Větev ale vychází z main, kam se build 36 nedostal, a měla znění původní. Doplněny jsou proto podle zadání majitele (krok 0) a s nimi celý akceptační scénář.
+2. **Resend.** Ze stejného důvodu ve větvi nebyl ani text právníka z buildu 36, takže se nic nenahrazovalo, jen doplnilo. Právník tehdy přidal i „oznámení změn podmínek a zásad“; zadání to nežádá, proto to v účelu není. **Majitel:** rozhodnout, zda doplnit.
+3. **Generátory a kontroly** z kroků 4 a 9 stavitel nespustil, nemá příkazový řádek. Spouští je firma po stavbě.
+
+## Otevřené výhrady právníka z buildu 25
+- **4. Úložiště v prohlížeči.** Rozepsaná zakázka (`rozpracovana-zakazka`) může obsahovat označení koncového zákazníka a popis v manifestu to neříká. Doplnění mění zásady. **Majitel:** schválit.
+- **5. Lhůta k odstoupení.** Formulář uvádí „Datum objednání předplatného“. Čl. 4 podmínek dál říká jen „ode dne jejího uzavření“, bez upřesnění, že u předplatného jde o den objednávky nebo nákupu. **Šablona:** zvážit doplnění.
 
 _Schvaluje se přes ARGA (simtegen_approve_spec) nebo na mini PC._

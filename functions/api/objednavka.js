@@ -4,8 +4,8 @@ import "../../zamek.js";
 // The legal shape comes from the terms (čl. 3 and 4): the customer sees the
 // scope, length and total price, presses a button labelled "Objednávka
 // zavazující k platbě", and — being a consumer — may tick a SEPARATE
-// consent to start the paid service before the 14-day withdrawal window
-// closes (§ 1837 l). Without that tick a consumer's paid period starts
+// express request to start the paid service before the 14-day withdrawal
+// window closes (§ 1824a (3)). Without that tick a consumer's paid period starts
 // only after 14 days; a business customer has no such window.
 //
 // The price is NOT taken from the request: it is computed from the approved
@@ -14,15 +14,11 @@ import "../../zamek.js";
 // customer typed instead of the one they were shown.
 //
 // Money still never flows through the app: the customer gets a
-// confirmation "in textual form" (the § 1837 l record), the operator a
-// copy with the billing details. The GitHub mirror carries only the order
-// number, the months and the variant name — no account, no billing data —
-// and is what the firm (SimteGen) reacts to: it dispatches the Faktura
-// workflow, which reads the billing details from THIS database and mails
-// the invoice. The variant is the one piece of customer text in there, so
-// it goes through ocistiVariantu(): an issue body is Markdown, and nobody
-// at the firm should be reading links, images or extra "instructions" a
-// customer wrote into it.
+// confirmation "in textual form" (the § 1824a (3) record), the operator a
+// copy with the billing details. The firm (SimteGen) reads the waiting orders
+// itself with a signed request to /api/k-fakturaci (number, months and
+// variant only) and dispatches the Faktura workflow, which reads the billing
+// details from THIS database and mails the invoice.
 //
 // GET → the signed-in customer's own orders.
 
@@ -32,12 +28,10 @@ import { CENIK, cenaZa, variantaZ, MIN_MESICU, MAX_MESICU } from "../../cenik.js
 const MAX_FAKTURACE = 600;
 const MAX_VARIANTA = 80;
 
-// `varianta` je krátký název varianty předplatného, ale přichází z prohlížeče
-// jako volný text — a končí v těle GitHub issue, které si firma otevře jako
-// Markdown. Neošetřený by tam zákazník propašoval odkaz, obrázek z cizího
-// serveru, @zmínku, #křížový odkaz na jiné issue nebo zalomení řádku, kterým
-// by dopsal vlastní „pokyn“ pod naši větu a snažil se tak zařídit, aby člověk
-// ve firmě vystavil fakturu jinak, než má.
+// Bez ceníku je `varianta` volný text z prohlížeče — a jde do e-mailu
+// provozovateli a do podkladů k faktuře. Neošetřený by tam zákazník propašoval
+// odkaz nebo zalomení řádku, kterým by dopsal vlastní „pokyn“ pod naši větu
+// a snažil se tak zařídit, aby člověk ve firmě vystavil fakturu jinak, než má.
 //
 // Proto síto, ne escapování: projdou jen písmena, číslice, mezera a pár
 // oddělovačů. Odpadne tím i to, co není vidět — značky pro směr psaní
@@ -145,48 +139,10 @@ export async function onRequestPost(context) {
     fakturace, spotrebitel ? 1 : 0, souhlas ? 1 : 0, souhlas ? ted() : null,
   ).first();
 
-  const cislo = await zrcadliDoIssue(env, vlozeno.id, mesice, varianta);
-  if (cislo) {
-    await env.DB.prepare(
-      "UPDATE objednavky SET issue_cislo = ? WHERE uzivatel_id = ? AND id = ?"
-    ).bind(cislo, data.uzivatel.id, vlozeno.id).run();
-  }
   const emaily = await posliEmaily(env, data.uzivatel.email, {
     id: vlozeno.id, mesice, varianta, cena, fakturace, spotrebitel, souhlas,
   });
-  return json({ id: vlozeno.id, stav: "nova", zrcadlo: Boolean(cislo), emaily });
-}
-
-async function zrcadliDoIssue(env, id, mesice, varianta) {
-  if (!env.GITHUB_ISSUES_TOKEN || !env.GITHUB_REPO) return null;
-  // Síto znovu, i když vstup prošel ocistiVariantu už při přijetí: tohle je
-  // místo, kde text opouští náš systém, a nesmí záviset na tom, že si ho
-  // volající pohlídal. Číslo objednávky a počet měsíců jsou celá čísla.
-  const popis = ocistiVariantu(varianta);
-  const mesicu = Math.round(Number(mesice)) || 0;
-  try {
-    const odpoved = await fetch(`https://api.github.com/repos/${env.GITHUB_REPO}/issues`, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${env.GITHUB_ISSUES_TOKEN}`,
-        Accept: "application/vnd.github+json",
-        "X-GitHub-Api-Version": "2022-11-28",
-        "User-Agent": "simtegen-objednavka",
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        title: `Objednávka #${id}`,
-        body: `Předplatné na ${mesicu} měs.${popis ? ` (${popis})` : ""}. ` +
-              "Fakturační údaje jsou v databázi produktu; fakturu vystaví firma (workflow Faktura).",
-        labels: ["objednavka"],
-      }),
-    });
-    if (!odpoved.ok) return null;
-    const issue = await odpoved.json();
-    return issue.number || null;
-  } catch {
-    return null;
-  }
+  return json({ id: vlozeno.id, stav: "nova", emaily });
 }
 
 async function posliEmaily(env, zakaznik, o) {
@@ -199,9 +155,7 @@ async function posliEmaily(env, zakaznik, o) {
     + (o.cena ? `, cena ${o.cena} Kč` : "") + `, objednávka č. ${o.id}.`;
   const souhlasText = o.spotrebitel
     ? (o.souhlas
-      ? "Udělil(a) jste výslovný souhlas se zahájením poskytování placené služby před uplynutím " +
-        "14denní lhůty pro odstoupení a byl(a) jste poučen(a), že tím právo na odstoupení ztrácíte " +
-        "(§ 1837 písm. l) občanského zákoníku)."
+      ? "Výslovně jste požádal(a) o zahájení placené služby před uplynutím 14denní lhůty pro odstoupení (§ 1824a odst. 3 občanského zákoníku). Odstoupíte-li v této lhůtě, uhradíte poměrnou část ceny za službu poskytnutou do odstoupení; poskytnutím služby v plném rozsahu právo na odstoupení zaniká (§ 1837 písm. a) občanského zákoníku)."
       : "Souhlas se zahájením před uplynutím 14denní lhůty jste neudělil(a) — placená služba začne " +
         "po uplynutí 14 dnů; do té doby můžete odstoupit bez sankce.")
     : "";
