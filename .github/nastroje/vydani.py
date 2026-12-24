@@ -32,6 +32,10 @@ Google specifics worth knowing before touching this:
     workflow keeps the bundle as an artifact exactly for that.
   - An app that has never been published accepts only DRAFT releases over
     the API; `nahraj` retries as a draft and says so.
+  - A commit sends the app's changes for review by itself — and, unless told
+    otherwise, cancels a review in progress to do it (POTVRZENI). The first
+    submission of an app is the owner's click in Play Console, so `nahraj`
+    keeps its hands off while one waits there (prvni_produkce_ceka).
 
 Selling in the app (etapa 5, bod 5): a product with /api/play gets Play
 Billing in its build (Digital Goods API inside the TWA), its subscription
@@ -284,6 +288,15 @@ def priprav(projekt: str, domena: str = "") -> dict:
 
 _API = "https://androidpublisher.googleapis.com/androidpublisher/v3/applications"
 _UPLOAD = "https://androidpublisher.googleapis.com/upload/androidpublisher/v3/applications"
+# On every commit. Google's default is CANCEL_IN_REVIEW_AND_SUBMIT: "cancel
+# the changes in review and then send all the changes for publishing" (edits.
+# commit reference, read 24. 12. 2026) — so each deploy during the first
+# production review would have withdrawn it and sent the app to the back of
+# the queue. This way Google refuses (400 CHANGES_ALREADY_IN_REVIEW), the
+# run ends as V_KONTROLE and SimteGen tries again tomorrow.
+# Not `changesNotSentForReview`: Google documents it only for an app whose
+# last changes were rejected; what it does elsewhere is not written down.
+POTVRZENI = {"changesInReviewBehavior": "ERROR_IF_IN_REVIEW"}
 
 
 # Play Console permission each part of a release needs, as the owner sees it
@@ -501,7 +514,8 @@ def _zaznam_v_uprave(session, balicek: str, obchod: Path, host: str, casti: set[
             # Nothing differs from Play: no commit, no review for nothing.
             session.delete(f"{_API}/{balicek}/edits/{edit}")
             return ["beze změny"]
-        _ok(session.post(f"{_API}/{balicek}/edits/{edit}:commit"), "potvrzení záznamu v obchodě", PRAVO_ZAZNAM)
+        _ok(session.post(f"{_API}/{balicek}/edits/{edit}:commit", params=POTVRZENI),
+            "potvrzení záznamu v obchodě", PRAVO_ZAZNAM)
     except SystemExit:
         try:
             session.delete(f"{_API}/{balicek}/edits/{edit}")
@@ -912,6 +926,39 @@ def v_kontrole(odpoved) -> bool:
         or "changesnotsentforreview" in text or "changes_in_review" in text or "changesinreview" in text)
 
 
+# Production releases that are the owner's business no longer: out, or
+# refused by Google (its fix may need a new build or listing from here).
+_STAVY_VOLNE = ("RELEASE_LIFECYCLE_STATE_PUBLISHED", "RELEASE_LIFECYCLE_STATE_NOT_APPROVED")
+
+
+def prvni_produkce_ceka(session, balicek: str) -> bool:
+    """The app has never been in production and its first production release
+    is prepared in Play Console — a draft, not sent yet, or with Google.
+
+    Why ask: a commit has no way to say "send only mine". Google documents
+    that it sends the app's changes for publishing, and that changes made in
+    the console wait in one common pile — so an ordinary upload to the
+    internal track could send the first production release instead of the
+    owner, and approval of a first release publishes it at once (managed publishing
+    does not exist for an app that is not out yet). Google does not spell out
+    the case of someone else's unsent release, so it is taken for the worse.
+    Read from the releases list, not from the edit's track: a track's status
+    does not say whether the release was sent. Google's
+    description of that list does not name bare drafts, so one may be missing
+    from it — the skill therefore leaves no draft half done.
+
+    404 = Google does not know the app (nahraj_bundle says so). Any other
+    refusal stops the run: without the answer the upload might be the
+    submission, and a release that waits costs nobody anything — the web in
+    the app is new anyway."""
+    odpoved = session.get(f"{_API}/{balicek}/tracks/production/releases")
+    if odpoved.status_code == 404:
+        return False
+    vydani = _ok(odpoved, "čtení stavu produkčních vydání", PRAVO_VYDANI).get("releases") or []
+    stavy = {r.get("releaseLifecycleState") for r in vydani}
+    return "RELEASE_LIFECYCLE_STATE_PUBLISHED" not in stavy and bool(stavy - set(_STAVY_VOLNE))
+
+
 def nahraj_bundle(session, balicek: str, bundle: bytes, nazev_verze: str, poznamka: str,
                   anglicky: bool = False) -> dict:
     """One edit with the release only: insert → upload bundle → internal
@@ -950,7 +997,7 @@ def nahraj_bundle(session, balicek: str, bundle: bytes, nazev_verze: str, poznam
         odpoved = session.put(f"{_API}/{balicek}/edits/{edit}/tracks/internal",
                               json={"track": "internal", "releases": [vydani]})
     ok(odpoved, "zařazení do interního testování")
-    odpoved = session.post(f"{_API}/{balicek}/edits/{edit}:commit")
+    odpoved = session.post(f"{_API}/{balicek}/edits/{edit}:commit", params=POTVRZENI)
     if v_kontrole(odpoved):
         session.delete(f"{_API}/{balicek}/edits/{edit}")
         print(f"Google Play teď nepřijímá změny: {duvod_googlu(odpoved.text)}")
@@ -996,9 +1043,21 @@ def nahraj(cesta_bundle: str) -> dict:
     except (OSError, ValueError, AttributeError):
         preklady = {}
     poznamka = poznamka_k_vydani()[:500] or "Průběžné vydání."
+    vystup = os.environ.get("GITHUB_OUTPUT")
+    if prvni_produkce_ceka(session, twa["packageId"]):
+        # Before anything is written, the Data safety form and the prices
+        # included: what the owner is about to send must stay what the owner
+        # saw. V_KONTROLE is what it means for SimteGen: nothing failed, try
+        # again tomorrow.
+        print("První produkční vydání aplikace čeká v Play Console (na tvoje odeslání, nebo už na kontrolu "
+              "Googlu) — do té doby se nic nenahrává, aby ho neodeslal nebo nezrušil tenhle běh. SimteGen to "
+              "zkusí znovu zítra; web je v aplikaci nový i tak.")
+        if vystup:
+            with open(vystup, "a", encoding="utf-8") as f:
+                f.write(f"stav={V_KONTROLE}\n")
+        return {"versionCode": None, "status": V_KONTROLE, "zaznam": None, "bezpecnost": False}
     vysledek = nahraj_bundle(session, twa["packageId"], Path(cesta_bundle).read_bytes(),
                              twa["appVersionName"], poznamka, anglicky=JAZYK_EN_PLAY in preklady)
-    vystup = os.environ.get("GITHUB_OUTPUT")
     if vystup:
         # Production publishes the internal release's note; this hash lets it
         # check the note is still the one this run wrote (the internal key
@@ -1143,6 +1202,13 @@ def otisk_obalu(twa: dict, generator: str, stahni=_stahni_bajty) -> str:
     return h.hexdigest()
 
 
+def nazev_produkce(verze: str, otisk: str) -> str:
+    """The production release's name, the one place that writes it: automation
+    tells by it which shell is live (_OTISK), also after a release sent from
+    the console — so the guide for that (prvni_produkce) takes it from here."""
+    return f"{verze} · obal {otisk[:12]}"[:50]
+
+
 def _sha(text: str) -> str:
     import hashlib
 
@@ -1241,8 +1307,9 @@ def povys(session, balicek: str, kod: str, verze: str, otisk: str, poznamka_sha:
                      f"v produkci je vydání, které řídíš ručně ({', '.join(rucne)}) — automat ho nepřepíše")
     zive = [r for r in vydani_produkce if r.get("status") == "completed"]
     if not zive and not prvni:
-        return konec("neni_v_produkci", "aplikace ještě není v produkci — první vydání do produkce je ruční: "
-                                        "řekni `py main.py --produkce <repo>` (nebo přes ARGA)")
+        return konec("neni_v_produkci", "aplikace ještě není v produkci — první vydání odesíláš ty: v Claude Code "
+                                        "řekni „pošli <repo> do produkce“ (`py main.py --produkce <repo>` stačí "
+                                        "jen u aplikace, která už někdy vyšla)")
     if zive and not prvni and not any(_OTISK.search(r.get("name") or "") for r in zive):
         # The owner's first release from the console carries only a version
         # in its name: whether the shell changed since is unknowable, and
@@ -1272,7 +1339,7 @@ def povys(session, balicek: str, kod: str, verze: str, otisk: str, poznamka_sha:
     if cs_pocet != 1 or cizi or len(poznamky) > 2 or cesky is None or _sha(cesky) != poznamka_sha:
         return konec("poznamka",
                      "poznámka k vydání v interním testování není ta, kterou napsal tento běh — nepublikuje se")
-    nove = {"name": f"{verze} · obal {otisk[:12]}"[:50], "versionCodes": [str(kod)], "status": "completed",
+    nove = {"name": nazev_produkce(verze, otisk), "versionCodes": [str(kod)], "status": "completed",
             "releaseNotes": [{"language": "cs-CZ", "text": cesky}]
             + ([{"language": JAZYK_EN_PLAY, "text": POZNAMKA_EN}] if len(poznamky) == 2 else [])}
     odpoved = session.put(f"{_API}/{balicek}/edits/{edit}/tracks/production",
@@ -1281,10 +1348,14 @@ def povys(session, balicek: str, kod: str, verze: str, otisk: str, poznamka_sha:
         # An app never published at all takes only drafts over the API (as
         # on the internal track, nahraj_bundle); its very first release then
         # has to be sent from the console — named so automation can follow.
+        # Not left there as a draft either: the commit that stores it could
+        # also send whatever else waits in the console (POTVRZENI), and the
+        # countries have no write API, so the console is needed anyway.
         return konec("koncept", "Google bere první vydání aplikace, která ještě nikdy nevyšla, jen z Play "
-                                f"Console — pošli ho tam a pojmenuj „{nove['name']}“")
+                                "Console — v Claude Code řekni „pošli <repo> do produkce“; vydání se jmenuje "
+                                f"„{nove['name']}“")
     ok(odpoved, "zařazení do produkce")
-    odpoved = session.post(f"{_API}/{balicek}/edits/{edit}:commit")
+    odpoved = session.post(f"{_API}/{balicek}/edits/{edit}:commit", params=POTVRZENI)
     if v_kontrole(odpoved):
         return konec("v_kontrole", "Google teď kontroluje jiné změny aplikace — SimteGen povýšení zkusí "
                                    "znovu zítra")
@@ -1519,6 +1590,46 @@ JAZYKY_KONZOLE = {"cs-CZ": "čeština – cs-CZ", JAZYK_EN_PLAY: "angličtina (S
 PRVNI_POZNAMKA = {"cs-CZ": "První verze.", JAZYK_EN_PLAY: "First version."}
 
 
+# Where a new app goes on sale first, as Play Console's Czech country list
+# names it: the EU, Iceland, Liechtenstein and Norway. The only place that
+# says so — the skill ticks exactly this list. Wider is the owner's decision
+# and a change here; the API can only read countries, not set them.
+ZEME_PRODUKCE = {
+    "AT": "Rakousko", "BE": "Belgie", "BG": "Bulharsko", "HR": "Chorvatsko", "CY": "Kypr", "CZ": "Česko",
+    "DK": "Dánsko", "EE": "Estonsko", "FI": "Finsko", "FR": "Francie", "DE": "Německo", "GR": "Řecko",
+    "HU": "Maďarsko", "IE": "Irsko", "IT": "Itálie", "LV": "Lotyšsko", "LT": "Litva", "LU": "Lucembursko",
+    "MT": "Malta", "NL": "Nizozemsko", "PL": "Polsko", "PT": "Portugalsko", "RO": "Rumunsko", "SK": "Slovensko",
+    "SI": "Slovinsko", "ES": "Španělsko", "SE": "Švédsko",
+    "IS": "Island", "LI": "Lichtenštejnsko", "NO": "Norsko",
+}
+# `otisk` leaves the shell's fingerprint here for `navod`, a later step of
+# the same job: the release name needs it.
+OTISK_SOUBOR = "otisk_obalu.txt"
+
+
+def prvni_produkce(twa: dict, zaznam: dict, adresar: Path) -> dict:
+    """What the first production release needs in Play Console, for the skill
+    (section „První produkce“) and PRVNI_VYDANI.md. `nazev` is None when the
+    fingerprint is missing: a name made up without it would switch the
+    automatic promotion off for good (povys, bez_otisku), so the skill stops."""
+    soubor = adresar / OTISK_SOUBOR
+    otisk = soubor.read_text(encoding="utf-8").strip() if soubor.exists() else ""
+    verze = twa.get("appVersionName") or ""
+    jazyk, _ = vychozi_jazyk(zaznam)
+    # The listing's languages, the default first — a note in another one is
+    # refused by the console.
+    jazyky = [jazyk] + [j for j in PRVNI_POZNAMKA
+                        if j != jazyk and (j == "cs-CZ" or j in (zaznam.get("preklady") or {}))]
+    return {
+        "kanal": "Produkce",
+        "verze": twa.get("appVersionName"), "kod": twa.get("appVersionCode"),
+        "nazev": nazev_produkce(verze, otisk) if verze and re.fullmatch(r"[0-9a-f]{64}", otisk) else None,
+        "poznamky": "\n".join(f"<{j}>\n{PRVNI_POZNAMKA[j]}\n</{j}>" for j in jazyky),
+        "zeme": [{"kod": k, "nazev": n} for k, n in ZEME_PRODUKCE.items()],
+        "odesila_majitel": True,
+    }
+
+
 def vychozi_jazyk(zaznam: dict) -> tuple[str, dict]:
     """(the store's default language, the listing texts in it). Czech when
     the default names a language whose texts zaznam.json does not carry —
@@ -1569,6 +1680,7 @@ def konzole(twa: dict, zaznam: dict, obchod: Path) -> dict:
             "klic": "Použít klíč vygenerovaný Googlem", "poznamka": PRVNI_POZNAMKA[jazyk],
             "verze": twa.get("appVersionName"), "kod": twa.get("appVersionCode"),
         },
+        "prvni_produkce": prvni_produkce(twa, zaznam, obchod.parent),
         "vychozi_zaznam": {
             "jazyk": jazyk,
             "nazev": nazev[:30], "kratky_popis": (texty.get("kratky_popis") or "")[:80],
@@ -1762,6 +1874,26 @@ def navod(adresar: Path = VYSTUP) -> Path:
         ]
     else:
         radky += ["Produkt zatím nemá záznam v obchodě (vznikne s jeho příští stavbou)."]
+    p = k["prvni_produkce"]
+    radky += [
+        "",
+        "## 6. První vydání do produkce (až je hotové všechno výš)",
+        "",
+        "V Claude Code řekni „pošli <repo> do produkce“: skill `play-nova-aplikace` vyplní body 1 a 2",
+        "v tvém Chromu, **odesíláš ty**. Ručně:",
+        "",
+        f"1. Produkce → Země/oblasti → přidej {len(p['zeme'])}: {', '.join(z['nazev'] for z in p['zeme'])}.",
+        f"2. Produkce → Vytvořit nové vydání → **Přidat z knihovny** → verze {p['verze']} (kód {p['kod']}) →",
+        "   název vydání " + (f"`{p['nazev']}`" if p["nazev"] else "**ze souhrnu běhu Vydání** (řádek „Název "
+                              "produkčního vydání“)") + ", přesně takhle → poznámky:",
+        "   ```",
+        *(f"   {r}" for r in p["poznamky"].splitlines()),
+        "   ```",
+        "   → Uložit jako koncept → Další → Uložit.",
+        "3. Přehled publikování → počkej na rychlé kontroly (do 14 minut) → **Odeslat změny ke kontrole**.",
+        "   Schválením Googlu aplikace rovnou vyjde: řízené publikování u aplikace, která ještě nevyšla,",
+        "   zapnout nejde.",
+    ]
     cil = adresar / "obchod" / "PRVNI_VYDANI.md"
     cil.parent.mkdir(parents=True, exist_ok=True)
     cil.write_text("\n".join(radky) + "\n", encoding="utf-8")
@@ -1796,6 +1928,7 @@ def main(argv: list[str]) -> int:
         generator = os.environ.get("BUBBLEWRAP", "") + (f" {_sha(zamek.read_text(encoding='utf-8'))}"
                                                        if zamek.exists() else "")
         otisk = otisk_obalu(twa, generator)
+        (VYSTUP / OTISK_SOUBOR).write_text(otisk + "\n", encoding="utf-8")
         vystup = os.environ.get("GITHUB_OUTPUT")
         if vystup:
             with open(vystup, "a", encoding="utf-8") as f:

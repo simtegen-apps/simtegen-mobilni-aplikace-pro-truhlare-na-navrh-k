@@ -221,7 +221,7 @@ jobs:
         run: |
           sha256sum --check --strict <<'OTISKY'
           5dcde391e07dabebfaec12a674e69dff6332064657c9b5e695a936900a2499f3  .github/nastroje/over_pokyn.py
-          34fd422d0e9f184351f8c21a2e5a92fc54621d2155fee3ebb00f78d9464b9b9f  .github/nastroje/vydani.py
+          c9a0de328b846ea8d72bcfb99826044dd8f7efbd011d90138ee379dcd1991998  .github/nastroje/vydani.py
           19b5377296db550a1b568b7ad0321cbc6fec6d5af98a1ad12574cea1f3111be1  .github/nastroje/knihovny_play.txt
           5ddbbe949e45c334f07c5130d6e90dcd6a7f1730d04b55c6bfb3130c8f8d7f19  .github/nastroje/bubblewrap.package.json
           0214866024dc6a8f3b107832a947bef4dea16ccf83a43b95c2e5a9a0599198f4  .github/nastroje/bubblewrap.lock.json
@@ -636,7 +636,7 @@ jobs:
         run: |
           sha256sum --check --strict <<'OTISKY'
           5dcde391e07dabebfaec12a674e69dff6332064657c9b5e695a936900a2499f3  .github/nastroje/over_pokyn.py
-          34fd422d0e9f184351f8c21a2e5a92fc54621d2155fee3ebb00f78d9464b9b9f  .github/nastroje/vydani.py
+          c9a0de328b846ea8d72bcfb99826044dd8f7efbd011d90138ee379dcd1991998  .github/nastroje/vydani.py
           19b5377296db550a1b568b7ad0321cbc6fec6d5af98a1ad12574cea1f3111be1  .github/nastroje/knihovny_play.txt
           OTISKY
 
