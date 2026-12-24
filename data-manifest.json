@@ -445,15 +445,40 @@
   "sdileci_obrazek": "og.png",
   "pravni_vydani": {
     "zasady": {
-      "verze": "2.10",
-      "od": "2027-01-21",
+      "verze": "2.10.1",
+      "od": "2027-01-31",
       "vydano": "2026-12-24",
       "drive": "2.1",
       "casti": [
         "namitka",
         "uloziste"
       ],
-      "oznameno": "2.6"
+      "vlastni": [
+        {
+          "druh": "sluzby_treti_strany",
+          "jak": "zmena",
+          "id": "Resend",
+          "cs": "Resend",
+          "en": "Resend",
+          "pole": [
+            "ucel"
+          ],
+          "popis_cs": "nově i odeslání objednávky provozovateli a potvrzení zákazníkovi, provozovateli včetně fakturačních údajů",
+          "popis_en": "now also sending the order to the operator and a confirmation to the customer, the operator's copy including billing details"
+        },
+        {
+          "druh": "sluzby_treti_strany",
+          "jak": "zmena",
+          "id": "GitHub",
+          "cs": "GitHub",
+          "en": "GitHub",
+          "pole": [
+            "ucel"
+          ],
+          "popis_cs": "nově i vystavení a odeslání faktury k objednávce automatickým postupem, který běží na serverech GitHubu a zpracuje při tom fakturační údaje a e-mail účtu; dosavadní účel je popsaný jinak",
+          "popis_en": "now also issuing and sending the invoice for an order by an automated process that runs on GitHub's servers and processes the billing details and the account's e-mail; the existing purpose is worded differently"
+        }
+      ]
     },
     "podminky": {
       "verze": "2.10",
@@ -467,9 +492,37 @@
       ]
     },
     "dpa": {
-      "verze": "2.8",
-      "od": "2026-12-20",
-      "vydano": "2026-12-20"
+      "verze": "2.8.1",
+      "od": "2027-01-31",
+      "vydano": "2026-12-24",
+      "drive": "2.8",
+      "casti": [],
+      "vlastni": [
+        {
+          "druh": "sluzby_treti_strany",
+          "jak": "zmena",
+          "id": "Resend",
+          "cs": "Resend",
+          "en": "Resend",
+          "pole": [
+            "ucel"
+          ],
+          "popis_cs": "nově i odeslání objednávky provozovateli a potvrzení zákazníkovi, provozovateli včetně fakturačních údajů",
+          "popis_en": "now also sending the order to the operator and a confirmation to the customer, the operator's copy including billing details"
+        },
+        {
+          "druh": "sluzby_treti_strany",
+          "jak": "zmena",
+          "id": "GitHub",
+          "cs": "GitHub",
+          "en": "GitHub",
+          "pole": [
+            "ucel"
+          ],
+          "popis_cs": "nově i vystavení a odeslání faktury k objednávce automatickým postupem, který běží na serverech GitHubu a zpracuje při tom fakturační údaje a e-mail účtu; dosavadní účel je popsaný jinak",
+          "popis_en": "now also issuing and sending the invoice for an order by an automated process that runs on GitHub's servers and processes the billing details and the account's e-mail; the existing purpose is worded differently"
+        }
+      ]
     },
     "smazani": {
       "verze": "2.6",
@@ -477,9 +530,10 @@
       "vydano": "2026-12-18"
     },
     "zaznam": {
-      "verze": "2.4",
-      "od": "2026-12-20",
-      "vydano": "2026-12-20"
+      "verze": "2.4.1",
+      "od": "2026-12-24",
+      "vydano": "2026-12-24"
     }
-  }
+  },
+  "pravni_dorovnani": "kusovnik-bc79a92"
 }
