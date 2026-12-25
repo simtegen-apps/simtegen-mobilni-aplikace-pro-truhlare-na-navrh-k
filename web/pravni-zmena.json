@@ -2,14 +2,14 @@
   "zmeny": [
     {
       "dokument": "zasady",
-      "verze": "2.10.1",
+      "verze": "2.11",
       "drive": "2.1",
       "od": "2027-01-31",
       "stranka": "zasady.html",
       "predchozi": "zasady-2.1.html",
       "zmena": {
-        "cs": "Zásady nově vyjmenovávají každou položku, kterou si aplikace ukládá ve vašem prohlížeči. Právo vznést námitku se nově výslovně týká každého zpracování založeného na našem oprávněném zájmu, nejen provozních a bezpečnostních záznamů. Změna u zpracovatelů: Resend (účel: nově i odeslání objednávky provozovateli a potvrzení zákazníkovi, provozovateli včetně fakturačních údajů), GitHub (účel: nově i vystavení a odeslání faktury k objednávce automatickým postupem, který běží na serverech GitHubu a zpracuje při tom fakturační údaje a e-mail účtu; dosavadní účel je popsaný jinak).",
-        "en": "The policy now lists every item the app keeps in your browser. The right to object now expressly covers any processing based on our legitimate interest, not only operational and security records. Changed for processors: Resend (purpose: now also sending the order to the operator and a confirmation to the customer, the operator's copy including billing details), GitHub (purpose: now also issuing and sending the invoice for an order by an automated process that runs on GitHub's servers and processes the billing details and the account's e-mail; the existing purpose is worded differently)."
+        "cs": "Zásady nově vyjmenovávají každou položku, kterou si aplikace ukládá ve vašem prohlížeči. Právo vznést námitku se nově výslovně týká každého zpracování založeného na našem oprávněném zájmu, nejen provozních a bezpečnostních záznamů. Zásady nově popisují e-maily na podporu: schránku u Resendu, šifrovanou kopii u GitHubu, uložení u právních nároků až 3 roky a že je první čte asistent s umělou inteligencí; platí od zveřejnění. Změna u zpracovatelů: Resend (účel: nově i odeslání objednávky provozovateli a potvrzení zákazníkovi, provozovateli včetně fakturačních údajů), GitHub (účel: nově i vystavení a odeslání faktury k objednávce automatickým postupem, který běží na serverech GitHubu a zpracuje při tom fakturační údaje a e-mail účtu; dosavadní účel je popsaný jinak).",
+        "en": "The policy now lists every item the app keeps in your browser. The right to object now expressly covers any processing based on our legitimate interest, not only operational and security records. The policy now covers e-mails to support: our Resend mailbox, an encrypted copy at GitHub, storage up to 3 years for legal claims, and an AI assistant reading them first; it applies from publication. Changed for processors: Resend (purpose: now also sending the order to the operator and a confirmation to the customer, the operator's copy including billing details), GitHub (purpose: now also issuing and sending the invoice for an order by an automated process that runs on GitHub's servers and processes the billing details and the account's e-mail; the existing purpose is worded differently)."
       },
       "stranka_en": "privacy.html",
       "predchozi_en": "privacy-2.1.html"
