@@ -445,12 +445,13 @@
   "sdileci_obrazek": "og.png",
   "pravni_vydani": {
     "zasady": {
-      "verze": "2.10.1",
+      "verze": "2.11",
       "od": "2027-01-31",
-      "vydano": "2026-12-24",
+      "vydano": "2026-12-25",
       "drive": "2.1",
       "casti": [
         "namitka",
+        "schranka",
         "uloziste"
       ],
       "vlastni": [
@@ -478,7 +479,8 @@
           "popis_cs": "nově i vystavení a odeslání faktury k objednávce automatickým postupem, který běží na serverech GitHubu a zpracuje při tom fakturační údaje a e-mail účtu; dosavadní účel je popsaný jinak",
           "popis_en": "now also issuing and sending the invoice for an order by an automated process that runs on GitHub's servers and processes the billing details and the account's e-mail; the existing purpose is worded differently"
         }
-      ]
+      ],
+      "den_oznamen": "2.10.1"
     },
     "podminky": {
       "verze": "2.11",
@@ -526,14 +528,14 @@
       ]
     },
     "smazani": {
-      "verze": "2.6",
-      "od": "2026-12-18",
-      "vydano": "2026-12-18"
+      "verze": "2.7",
+      "od": "2026-12-25",
+      "vydano": "2026-12-25"
     },
     "zaznam": {
-      "verze": "2.4.1",
-      "od": "2026-12-24",
-      "vydano": "2026-12-24"
+      "verze": "2.5",
+      "od": "2026-12-25",
+      "vydano": "2026-12-25"
     }
   },
   "pravni_dorovnani": "kusovnik-bc79a92",
