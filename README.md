@@ -34,7 +34,8 @@ s primární instancí v EU a hotová GDPR API. Pravidla:
   v databázi produktu (kopie e-mailem na `KONTAKT_EMAIL` z manifestu).
   Cenu objednávky počítá server z `web/cenik.json`, jediného místa s cenou;
   bez ní objednávku odmítne. Řádek `window.CENIK` ve `web/index.html` je jen
-  zobrazení a SimteGen ho přepisuje spolu s ceníkem.
+  zobrazení a SimteGen ho přepisuje spolu s ceníkem. Odeslané objednávky
+  (délka, cena, stav) vidí zákazník v Účtu pod formulářem.
   **Fakturu vystaví firma sama:** o objednávce se dozví z kopie e-mailem
   a z podepsaného dotazu `/api/k-fakturaci` (jen číslo, měsíce a varianta),
   přidělí číslo a částku (ze schválené ceny) a spustí workflow

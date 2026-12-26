@@ -122,6 +122,14 @@ Zkouška hlavního smyslu změny (udělá firma na místní kopii, změny se neu
 ## Odchylky a stav stavby (build 40)
 Kontroly z kroku 9, které potřebují příkazový řádek, stavitel nespustil. Spouští je firma po stavbě.
 
+Po zkoušce s modelovými zákazníky přibyly změny vzhledu a textů, i když je zadání nechtělo. **Majitel:** vzít na vědomí, případně vrátit.
+1. **Účet → karta „Objednávka s fakturou“:** pod tlačítkem je seznam „Vaše objednávky“ (tarif, délka, číslo, datum, stav, cena). Data vracelo už dřív GET /api/objednavka, jen se nikde neukazovala. V aplikaci z Google Play je skrytý s celou kartou.
+2. **Výběr délky:** volby mají obyčejnou mezeru místo pevné, aby je našlo i psaní na klávesnici.
+3. **Úvod:** cena a zkušební doba jsou nad třemi přednostmi, ne pod nimi. Texty se nezměnily.
+4. **Výkres stěny:** šířka je napsaná i u úzkých skříněk (ukázková kuchyň: 300 mm). V náhledu je pod každou stěnou součet šířek dole a nahoře. Výpočet kusovníku se nezměnil.
+5. **Seznamy:** dlouhé názvy (materiály, hlášení, díly) se zalomí, neuseknou.
+6. **play/co_je_noveho.txt** proto popisuje body 4 a 5 místo textu z kroku 7.
+
 ## Otevřené z minulých staveb
 - **Úložiště v prohlížeči (právník, build 25).** Rozepsaná zakázka (`rozpracovana-zakazka`) může obsahovat označení koncového zákazníka a popis v manifestu to neříká. Doplnění mění zásady. **Majitel:** schválit.
 - **Lhůta k odstoupení (právník, build 25).** Podmínky říkají jen „ode dne jejího uzavření“, bez upřesnění, že u předplatného jde o den objednávky nebo nákupu. **Šablona:** zvážit doplnění.

@@ -1,1 +1,1 @@
-Drobná vylepšení uvnitř aplikace. Vaše zakázky, standard i kusovníky zůstávají beze změny.
+V náhledu kuchyně vidíte šířku i u úzkých skříněk a pod každou stěnou součet šířek dole a nahoře. Dlouhé názvy materiálů se zobrazí celé. Vaše zakázky, standard i kusovníky zůstávají beze změny.

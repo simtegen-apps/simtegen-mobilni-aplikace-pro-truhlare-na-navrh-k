@@ -228,6 +228,7 @@ SimteGen.slovnik({
     "nahled.pohled": "Pohled na stěny",
     "nahled.na_pohled": "Pohled",
     "nahled.na_pudorys": "Půdorys",
+    "nahled.soucet_rad": "Skříňky dole {dole} mm · nahoře {nahore} mm · stěna {delka} mm",
     "nahled.kontrola": "Kontrola",
     "nahled.v_poradku": "Nic se nepřekrývá a nic nezasahuje do oken.",
 
@@ -347,6 +348,13 @@ SimteGen.slovnik({
     "objednavka.chyba": "Objednávka se neodeslala — zkontrolujte údaje.",
     "objednavka.prijata": "Objednávku máme, fakturu pošleme e-mailem.",
     "objednavka.prijata_kratce": "Objednávku máme.",
+    "objednavka.seznam": "Vaše objednávky",
+    "objednavka.cislo": "objednávka č. {cislo}",
+    "objednavka.stav_nova": "čeká na fakturu",
+    "objednavka.stav_fakturovana": "faktura odeslaná",
+    "objednavka.stav_zaplacena": "zaplaceno",
+    "objednavka.stav_zrusena": "zrušeno",
+    "objednavka.chyba_seznamu": "Vaše objednávky se nenačetly — otevřete Účet znovu.",
     "chyba.cenik_nedostupny": "Cenu se teď nepodařilo ověřit, proto jsme objednávku nepřijali. Zkuste to prosím za chvíli znovu."
   },
   "en": {
@@ -571,6 +579,7 @@ SimteGen.slovnik({
     "nahled.pohled": "Wall elevations",
     "nahled.na_pohled": "Elevation",
     "nahled.na_pudorys": "Floor plan",
+    "nahled.soucet_rad": "Base cabinets {dole} mm · wall cabinets {nahore} mm · wall {delka} mm",
     "nahled.kontrola": "Check",
     "nahled.v_poradku": "Nothing overlaps and nothing blocks a window.",
 
@@ -690,6 +699,13 @@ SimteGen.slovnik({
     "objednavka.chyba": "The order was not sent — check the details.",
     "objednavka.prijata": "Order received — the invoice comes by e-mail.",
     "objednavka.prijata_kratce": "Order received.",
+    "objednavka.seznam": "Your orders",
+    "objednavka.cislo": "order no. {cislo}",
+    "objednavka.stav_nova": "waiting for invoice",
+    "objednavka.stav_fakturovana": "invoice sent",
+    "objednavka.stav_zaplacena": "paid",
+    "objednavka.stav_zrusena": "cancelled",
+    "objednavka.chyba_seznamu": "Your orders did not load — open Account again.",
     "chyba.cenik_nedostupny": "We couldn't verify the price just now, so your order was not placed. Please try again shortly."
   }
 });
