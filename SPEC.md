@@ -1,131 +1,139 @@
-# Specifikace — build 38
+# Specifikace — build 40
 
-Objednávka předplatného se přestane zrcadlit na GitHub: z functions/api/objednavka.js zmizí celý kód i komentáře o něm a aplikace na GitHub posílá už jen hlášení. U služby Resend dostane manifest vaše znění o odeslání objednávky a potvrzení, česky i anglicky, a právní stránky se přegenerují. Aplikace dostane v českém obchodě název „Kusovník: seznam dílů skříněk“ a žádost spotřebitele i potvrzovací e-mail doslovné znění od advokáta.
+Server začne cenu objednávky brát z web/cenik.json (položka doporuceni, ceny.CZK) a z cenik.js i z CENIK_VARIANTY částky zmizí. Když ceník nejde načíst nebo v něm cena chybí, objednávka se odmítne srozumitelnou hláškou a nic se neuloží. Testy přestanou obsahovat skutečné ceny, takže změna ceny už nezablokuje další vydání.
 
 ## Placená hodnota (proč přijde druhý nákup)
-Beze změny: truhlář platí předplatné za to, že z kuchyně nakreslené u zákazníka dostane hotový kusovník pro nářezové centrum, a vrací se s každou další zakázkou, protože staví na uložených zakázkách a standardu své dílny.
+Beze změny: truhlář platí předplatné za to, že z kuchyně nakreslené u zákazníka dostane hotový kusovník pro nářezové centrum, a platí dál, protože s každou další zakázkou staví na uložených zakázkách a standardu své dílny.
 
 ## Design (obrazovky, navigace, stavy)
-Design se nemění. Žádná obrazovka, tlačítko ani styl se neupravuje.
+Vzhled se nemění. Žádná obrazovka, tlačítko ani styl se neupravuje.
 
-BARVA: jedlová zelená #2f6b43 (tmavý režim #4fa36b), na papíře #f6f4ef kontrast asi 5,8:1. Zůstává, protože patří k truhlářskému řemeslu a je čitelná.
+BARVA: jedlová zelená #2f6b43 (tmavý režim #4fa36b), na papíře #f6f4ef kontrast asi 5,8:1. Zůstává, patří k truhlářskému řemeslu a je čitelná.
 
 NAVIGACE: beze změny, tedy Zakázky, Standard, Účet a tlačítko Nahlásit chybu. Ke kusovníku vedou nejvýš 3 klepnutí.
 
-OBRAZOVKY (typy, hlavní akce, rozložení na telefonu, tabletu a notebooku i prázdné, načítací a chybové stavy zůstávají):
+OBRAZOVKY (typ, hlavní akce, rozložení na telefonu, tabletu a notebooku i prázdný, načítací a chybový stav zůstávají):
 - Úvod, Zakázky, Zakázka, Kusovník, Standard, Účet: přehledy.
 - Stěna: nástroj s výkresem, kótami a skříňkami. Náhled kuchyně pro zákazníka také beze změny.
 
-KDE JE ZADÁNÍ VIDĚT:
-1) Účet → karta objednávky → zaškrtnout „jako spotřebitel“ → objeví se samostatné, předem nezaškrtnuté políčko se schváleným zněním. Odesílá se tlačítkem „Objednávka zavazující k platbě“. Kartu vidí jen přihlášený zákazník v prohlížeči; v ukázkovém účtu a v aplikaci z Google Play zůstává skrytá.
-2) Zásady a zpracovatelská smlouva (česky i anglicky): řádky služeb Resend a GitHub mají nové znění.
-3) Název „Kusovník: seznam dílů skříněk“ v českém záznamu v obchodě, v instalované webové aplikaci a na stránce bez připojení.
+KDE JE CENA VIDĚT:
+1) Úvod bez přihlášení: řádek „Standard · cena za firmu a měsíc“ nad polem pro e-mail. Nejdřív ukáže window.CENIK.mesic, pak ho jako dnes doplní web/cenik.json v měně návštěvníka.
+2) Účet → karta „Objednávka s fakturou“: cena za měsíc a celkem za zvolenou délku, obojí z window.CENIK.mesic. Tlačítko je „Objednávka zavazující k platbě“. V ukázkovém účtu a v aplikaci z Google Play zůstává karta skrytá.
 
-Zrušené zrcadlení zákazník nepozná: potvrzení na obrazovce i e-maily zůstávají stejné.
+JEDINÝ NOVÝ TEXT je chybový stav v kartě objednávky, na stejném místě a ve stejném stylu jako dnešní chyby:
+- česky: „Cenu se teď nepodařilo ověřit, proto jsme objednávku nepřijali. Zkuste to prosím za chvíli znovu.“
+- anglicky: „We couldn't verify the price just now, so your order was not placed. Please try again shortly.“
+Vyplněné údaje ve formuláři zůstanou.
 
 ## Plán
-0. Znění ze zadání (viz odchylka 1):
-   • data-manifest.json, aplikace.nazev: „Kusovník: seznam dílů skříněk“,
-   • web/texty.js, objednavka.souhlas česky i anglicky, a text e-mailu ve functions/api/objednavka.js pro spotřebitele se zaškrtnutou žádostí: doslova podle advokáta,
-   • komentáře v objednavka.js a odstavec v README.md: místo § 1837 l) výslovná žádost podle § 1824a odst. 3.
+1. cenik.js (server), částky pryč:
+   • smazat objekt CENIK s částkami a funkci cenaZa v dnešní podobě,
+   • nechat seznam variant solo, standard a tym s názvem a příznakem objednat. Objednat jde dál jen Standard, který dostane odkaz na položku ceníku „doporuceni“,
+   • nechat výchozí variantu, variantaZ a meze 1–24 měsíců,
+   • přidat funkci, která přes env.ASSETS.fetch načte /cenik.json a vrátí měsíční cenu varianty v Kč. Vzor čtení je v functions/api/kusovnik.js a v objednavkaCena v functions/api/_middleware.js,
+   • funkce vrátí null, když soubor nejde načíst nebo přečíst, když chybí položka či ceny.CZK, když cena není kladné celé číslo nebo když položka není za jeden měsíc (pole mesicu je uvedené a není 1). Žádná náhradní částka v kódu není.
 
-1. functions/api/objednavka.js, odstranit zrcadlení:
-   • v onRequestPost smazat volání zrcadliDoIssue a zápis issue_cislo do tabulky objednavky,
-   • z odpovědi vypustit pole zrcadlo; zůstane { id, stav: "nova", emaily }. Frontend toto pole u objednávky nečte,
-   • smazat celou funkci zrcadliDoIssue včetně volání api.github.com a čtení GITHUB_ISSUES_TOKEN a GITHUB_REPO.
+2. functions/api/objednavka.js:
+   • pořadí kontrol: přihlášení, délka, varianta, čitelnost poslané částky, načtení ceny z ceníku, porovnání, fakturační údaje, rozpracovaná objednávka,
+   • cena = měsíce × cena z ceníku, a ta se uloží i napíše do e-mailů,
+   • cena null: odpověď 503 s hláškou z pole design a kod „cenik_nedostupny“. Nic se neuloží a žádný e-mail neodejde,
+   • poslaná cena_czk, která nesedí, dál vrací 409 s dnešním textem. Objednávka bez cena_czk projde a cenu určí server,
+   • odstranit větev pro neschválený ceník včetně ocistiVariantu a jejích konstant. Po změně by se nikdy nespustila a dovolovala objednávku bez ceny,
+   • tvar odpovědi, ukládané sloupce, e-maily a odmítnutí Sólo a Tým zůstávají.
 
-2. functions/api/objednavka.js, komentáře:
-   • v hlavičce nahradit část o GitHubu pravdivou větou: provozovatel dostane kopii e-mailem a firma si čekající objednávky načte podepsaným dotazem /api/k-fakturaci (jen číslo, měsíce a varianta),
-   • u VARIANTA_ZAKAZANE a ocistiVariantu vypustit zmínky o GitHub issue a Markdownu. Zůstane důvod, který platí dál: text z prohlížeče jde do e-mailu a do podkladů k faktuře, proto projdou jen znaky názvu varianty,
-   • samotné síto, výpočet ceny, kontroly, ukládání a oba e-maily se nemění.
+3. web/texty.js: nový klíč chyba.cenik_nedostupny česky a anglicky. Stránka ho podle kod ukáže sama přes SimteGen.chyba. Jiné texty se nemění.
 
-3. data-manifest.json, služba Resend, doplnit na konec:
-   • ucel: „odeslání objednávky provozovateli a potvrzení zákazníkovi, provozovateli včetně fakturačních údajů“,
-   • ucel_en: „sending the order to the operator and a confirmation to the customer, the operator's copy including billing details“,
-   • ostatní části obou textů zůstanou. Kromě názvu z kroku 0 a účelu služby GitHub (odchylka 4) se nic dalšího v manifestu nemění, zejména ne pravni_vydani.
+4. web/index.html:
+   • řádek window.CENIK nechat znak po znaku stejný,
+   • z CENIK_VARIANTY vypustit pole mesic a z popisů částku. U Standardu zůstane „za firmu a měsíc; obsahuje: …“, u Sólo a Tým „za firmu a měsíc“,
+   • čtyři místa, která čtou cenu z varianty (úvod, cena za měsíc, celkem, cena_czk v objednávce), přepnout na window.CENIK.mesic,
+   • na strukturovaná data pro vyhledávače v hlavičce stránky nesahat, generuje je vykresli_seo.py z řádku window.CENIK.
 
-4. Přegenerovat, ne ručně:
-   • vykresli_zasady.py: změní se zasady.html, privacy.html, zpracovatelska-smlouva.html, data-processing-agreement.html a ZAZNAM_O_ZPRACOVANI.md,
-   • vykresli_aplikaci.py: nový název v manifest.webmanifest, offline.html, play/zaznam.json a play/BEZPECNOST_DAT.md.
-   Nemá-li stavitel příkazový řádek, spustí generátory firma po stavbě jako minule.
+5. Komentáře a README:
+   • cenik.js: místo „vyplní se na třech místech“ napsat, že cena je jen ve web/cenik.json a řádek window.CENIK přepisuje SimteGen spolu s ním,
+   • index.html a hlavička objednavka.js: opravit věty, podle nichž je závazný ceník v cenik.js,
+   • v komentářích neuvádět ukázkovou částku ani zápis „window.CENIK = {…}“, aby ho přepis ceny nezaměnil se skutečným řádkem,
+   • README.md: opravit dvě zmínky o window.CENIK (odstavec o objednávce a o úvodní obrazovce).
 
-5. README.md, odstavec „Objednávka předplatného je v aplikaci“: vypustit „do issue jen číslo a délka“ a „SimteGen na issue reaguje“, protože by to po kroku 1 nebyla pravda. Nově: firma se o objednávce dozví z kopie e-mailem a z podepsaného dotazu /api/k-fakturaci, pak přidělí číslo a spustí workflow Faktura. Odstavec o Schránce zůstává.
+6. uat/scenare.json:
+   • obě úspěšné objednávky (účet A a účet B) poslat bez cena_czk,
+   • u účtu A pak v GET /api/objednavka kontrolovat název „SimteGen Kusovník – Standard“, "mesice":1 a že cena není prázdná (neobsahuje "cena_czk":null),
+   • odmítnuté objednávky Tým, Sólo a neznámé varianty „premium“ poslat bez částky, dál čekají 422,
+   • první krok, který posílá cenu Sólo na Standard, přepsat na smyšlenou 1 Kč, dál čeká 409 a „Cena se mezitím změnila“,
+   • kontrola 1 Kč na 12 měsíců → 409 zůstane. Ze seznamu zakázaných textů vypustit cenu Sólo, zákaz uložené 1 Kč nechat,
+   • ostatní scénáře beze změny, smazání účtu zůstává poslední.
 
-6. uat/scenare.json, nový scénář „Název v obchodě a žádost spotřebitele…“: nový název, obě schválená znění, objednávka účtu B s uloženou žádostí a bez pole zrcadlo v odpovědi, účet A ji nevidí. Ostatní scénáře beze změny, mazání účtu zůstává poslední.
+7. play/co_je_noveho.txt: „Drobná vylepšení uvnitř aplikace. Vaše zakázky, standard i kusovníky zůstávají beze změny.“ O objednávce na fakturu se tu nepíše, text se ukazuje v Google Play.
 
-7. play/co_je_noveho.txt: „Aplikace má v Google Play nový název: Kusovník: seznam dílů skříněk. V zásadách ochrany osobních údajů jsme zpřesnili, jaké e-maily vám aplikace posílá. Vaše zakázky, standard i kusovníky zůstávají beze změny.“ O objednávce se tu nepíše, protože text se ukazuje v Google Play.
-
-8. SPEC.md: přepsat na tuto specifikaci s číslem aktuální stavby v nadpisu i v textu. Z minulé verze ponechat jen otevřené výhrady právníka 4 (úložiště v prohlížeči) a 5 (lhůta k odstoupení). „Build 25“ u stránky Kontakt v README zůstává, tehdy vznikla.
+8. SPEC.md: přepsat na tuto specifikaci s číslem aktuální stavby v nadpisu i v textu, bez částek ve scénářích. Přenést stále otevřené výhrady právníka a rozhodnutí čekající na majitele.
 
 9. Kontroly:
-   • vyhledat v objednavka.js „github“, „issue“ a „zrcadl“ bez ohledu na velikost písmen: nula výskytů,
-   • porovnat se zadáním znak po znaku název, obě znění objednavka.souhlas a text e-mailu,
-   • spustit kontrola_manifestu.py, kontrola_jazyku.py, kontrola_migraci.py, bezpecnostni_kontrola.py a uat_kontrola.py,
-   • ověřit, že se proti main nezměnila žádná migrace ani pravni_vydani.
+   • vyhledat dnešní tři ceny v cenik.js, functions/ a uat/: nula výskytů. V index.html smí zůstat jen řádek window.CENIK a vygenerovaná data pro vyhledávače,
+   • ověřit, že se nezměnily web/cenik.json, data-manifest.json, zásady ani migrace,
+   • spustit kontrola_manifestu.py, kontrola_jazyku.py, bezpecnostni_kontrola.py a uat_kontrola.py. Nemá-li stavitel příkazový řádek, spustí je firma po stavbě.
 
-DATOVÝ MODEL A RETENCE: beze změny, žádná migrace. Sloupec objednavky.issue_cislo v databázi zůstane, u nových objednávek bude prázdný. Tabulka hlaseni a její issue_cislo fungují dál. Nevzniká nový údaj, příjemce ani zpracování: e-maily s objednávkou aplikace posílá už dnes.
+DATOVÝ MODEL A RETENCE: beze změny. Žádná nová tabulka, sloupec, migrace, údaj ani příjemce. Sloupec objednavky.cena_czk zůstává a starší objednávky si nechají svou cenu.
 
 ## Soubory
-- functions/api/objednavka.js (odstranění zrcadlení, text e-mailu, komentáře)
-- web/texty.js (objednavka.souhlas, cs a en)
-- data-manifest.json (aplikace.nazev, ucel a ucel_en služeb Resend a GitHub)
-- web/manifest.webmanifest, web/offline.html, play/zaznam.json, play/BEZPECNOST_DAT.md (přegeneruje vykresli_aplikaci.py)
-- web/zasady.html, web/privacy.html, web/zpracovatelska-smlouva.html, web/data-processing-agreement.html, ZAZNAM_O_ZPRACOVANI.md (přegeneruje vykresli_zasady.py)
-- README.md (odstavec o objednávce)
-- uat/scenare.json (jeden nový scénář)
+- cenik.js (bez částek, načtení ceny z /cenik.json)
+- functions/api/objednavka.js (cena z ceníku, odmítnutí bez ceny, komentáře)
+- web/index.html (CENIK_VARIANTY bez částek, cena z window.CENIK.mesic, komentáře)
+- web/texty.js (jedna nová hláška česky a anglicky)
+- uat/scenare.json (bez pevných cen)
+- README.md (dvě věty o ceníku)
 - play/co_je_noveho.txt
 - SPEC.md
-- Žádný nový soubor nevzniká.
+- Žádný nový soubor nevzniká. web/cenik.json, data-manifest.json, zásady, migrace a .github se nemění.
 
 ## Rizika
-1. Jak se firma dozví o objednávce: zůstává kopie e-mailem na kontaktní adresu a podepsaný dotaz /api/k-fakturaci, který vrací čekající objednávky za posledních 14 dní. Zrcadlení přitom podle kódu nic nevytváří už dnes, protože šablona token pro GitHub před objednávkou schová. Smazání tedy fakturaci nezhorší. Že se SimteGen na /api/k-fakturaci opravdu ptá, z tohoto repozitáře ověřit nejde. Před nasazením to potvrďte.
+1. Cena je pořád zapsaná i v řádku window.CENIK, jak žádáte. Přepíše-li SimteGen jen jedno z obou míst, web pošle jinou částku než ceník a každá objednávka z webu skončí hláškou 409. Špatná faktura nevznikne, ale objednat nepůjde. SimteGen proto musí měnit obojí v jednom vydání a znovu spustit vykresli_seo.py, protože cenu nesou i data pro vyhledávače.
 
-2. Starší objednávky mohly na GitHubu vytvořit veřejné záznamy s číslem objednávky, délkou a variantou, bez údajů o zákazníkovi. Tato stavba je nemaže. Pokud existují, zavře nebo smaže je majitel.
+2. Kdo má při změně ceny otevřenou starou stránku, dostane 409 s výzvou k novému načtení. To je záměr.
 
-3. Účel služby Resend nezmiňuje e-maily s oznámením změn podmínek a zásad (viz odchylka 2).
+3. Bez dostupného ceníku se neobjedná vůbec. Je to podle zadání. Soubor je součástí stejného nasazení jako server, takže výpadek je málo pravděpodobný.
 
-4. Text zásad, zpracovatelské smlouvy a záznamu o zpracování se změní bez nové verze a data, protože pravni_vydani se podle zadání nemění. Právník s tím nesouhlasí, před vydáním musí rozhodnout majitel (odchylka 5).
+4. Cena musí být v celých korunách, protože databáze ukládá celé číslo. Cena s haléři by objednávky zastavila stejnou hláškou.
 
-5. Písmeno l) zůstane v komentáři migrace 0005_objednavky.sql a v .github. Migrace se podle zadání nemění, .github patří majiteli. Zákazník ani jedno nevidí.
+5. Odmítnutí při chybějícím ceníku automatické testy neověří, protože běží vždy s platným ceníkem. Ověří se ručně, viz validation.
 
-6. Potvrzovací e-mail je jen česky i pro zákazníka s anglickou aplikací. Je to dosavadní stav a schválené anglické znění e-mailu v zadání není.
-
-7. Název v obchodě se po vydání neukáže hned, Google změnu kontroluje. Anglický název „Kusovník: Cabinet Cutting List“ zůstává.
+6. Text chyby 409 nemá anglickou verzi. Anglická stránka místo něj ukáže obecné „The order was not sent — check the details.“ Je to dnešní stav a jiné texty podle zadání neměníme.
 
 ## Jak ověřit
 Na náhledu stavby, v prohlížeči telefonu (ne v aplikaci z Google Play a ne v ukázkovém účtu, tam karta objednávky není):
 
-1. Přihlásit se, otevřít Účet a kartu objednávky, zaškrtnout „jako spotřebitel“. Objeví se nezaškrtnuté políčko „Výslovně žádám, aby placená služba začala…“ končící „(§ 1837 písm. a) občanského zákoníku).“ Porovnat se zadáním.
-2. Přepnout aplikaci do angličtiny a stejné políčko porovnat s anglickým zněním.
-3. Vyplnit vymyšlené fakturační údaje, zaškrtnout obě políčka a klepnout na „Objednávka zavazující k platbě“. Ukáže se potvrzení o přijetí jako dosud.
-4. Otevřít Zásady a najít řádek Resend: je tam „odeslání objednávky provozovateli a potvrzení zákazníkovi“, a to jen jednou. U GitHubu je evidence hlášení a vystavení faktury. Totéž v anglické verzi.
-5. Otevřít /manifest.webmanifest: název je „Kusovník: seznam dílů skříněk“.
-6. Poslat hlášení tlačítkem Nahlásit chybu: v Účtu se objeví v seznamu jako dřív.
-7. Otevřít zakázku a vygenerovat kusovník: funguje jako dřív.
+1. Otevřít úvod bez přihlášení: u Standardu je stejná cena jako dnes a pod ní zkušební doba.
+2. Přihlásit se a otevřít Účet: karta „Objednávka s fakturou“ vypadá stejně. Při délce 1, 3 a 12 měsíců odpovídá „Celkem“ násobku měsíční ceny.
+3. Vyplnit vymyšlené fakturační údaje a klepnout na „Objednávka zavazující k platbě“. Ukáže se potvrzení o přijetí jako dosud.
+4. Přepnout aplikaci do angličtiny: karta i cena se zobrazí jako dřív.
+5. Otevřít zakázku a vygenerovat kusovník: funguje jako dřív.
 
-Co náhled neukáže: e-maily neposílá a token pro GitHub nemá. Text e-mailu a zmizení zrcadlení se proto ověří čtením functions/api/objednavka.js (krok 9). Po nasazení to potvrdí první skutečná objednávka: přijde kopie na kontaktní adresu a v repozitáři nevznikne záznam „Objednávka č.“.
+Zkouška hlavního smyslu změny (udělá firma na místní kopii, změny se neukládají do repozitáře):
+6. Ve web/cenik.json změnit jen cenu Standardu v Kč a odeslat objednávku bez cena_czk. Uloží se nová cena krát počet měsíců. Objednávka ze stránky se starou cenou skončí 409.
+7. Z položky doporuceni smazat CZK a potom celý soubor. Objednávka se pokaždé odmítne hláškou „Cenu se teď nepodařilo ověřit…“ a v seznamu objednávek nic nepřibude.
 
 ## Akceptační scénáře (CI je spustí proti API)
-- Spotřebitel z účtu B — odešle objednávku Standard na 1 měsíc za 449 Kč se zaškrtnutou žádostí o zahájení — vidí objednávku přijatou s uloženou žádostí a odpověď serveru už neobsahuje údaj o zrcadlení.
-- Účet A — otevře své objednávky poté, co objednal účet B — neuvidí objednávku účtu B.
-- Zákazník s českou i anglickou aplikací — načte texty aplikace — vidí přesně schválené znění žádosti s § 1837 písm. a), anglicky Section 1837(a), a nikde staré znění o ztrátě práva.
-- Návštěvník — otevře údaje instalovatelné aplikace (manifest.webmanifest) — vidí název „Kusovník: seznam dílů skříněk“ a krátký název „Kusovník“.
+- Přihlášený truhlář (účet A) — odešle objednávku Standard na 1 měsíc bez uvedení ceny — vidí ji mezi svými objednávkami s názvem „SimteGen Kusovník – Standard“, délkou 1 měsíc a s cenou doplněnou serverem.
+- Přihlášený truhlář (účet A) — odešle objednávku Standard se smyšlenou cenou 1 Kč — dostane odmítnutí 409 „Cena se mezitím změnila“ a objednávka se neuloží.
+- Přihlášený truhlář (účet A) — zkusí objednat Sólo, Tým nebo neexistující variantu — dostane odmítnutí 422 a žádná taková objednávka mezi jeho objednávkami není.
+- Spotřebitel (účet B) — odešle objednávku Standard bez uvedení ceny se zaškrtnutou žádostí o zahájení služby — vidí objednávku přijatou s uloženou žádostí.
+- Účet A — otevře své objednávky poté, co objednal účet B — neuvidí objednávku účtu B, a stejně tak účet B neuvidí objednávky, zakázky ani kusovníky účtu A.
 - Přihlášený truhlář — otevře zakázku a vygeneruje kusovník — vidí stejné díly a rozměry jako před změnou.
-- Účet B — vyžádá si zakázku a kusovník účtu A — neuvidí žádná data účtu A.
 
-## Odchylky od schválené specifikace (build 38)
-1. **Znění nebyla hotová.** Schválená specifikace počítala s tím, že název, znění od advokáta a komentáře k § 1837 už ve větvi jsou. Větev ale vychází z main, kam se build 36 nedostal, a měla znění původní. Doplněny jsou proto podle zadání majitele (krok 0) a s nimi celý akceptační scénář.
-2. **Resend.** Ze stejného důvodu ve větvi nebyl ani text právníka z buildu 36, takže se nic nenahrazovalo, jen doplnilo. Právník tehdy přidal i „oznámení změn podmínek a zásad“; zadání to nežádá, proto to v účelu není. **Majitel:** rozhodnout, zda doplnit.
-3. **Generátory a kontroly** z kroků 4 a 9 stavitel nespustil, nemá příkazový řádek. Spouští je firma po stavbě.
-4. **GitHub a faktury (výhrada právníka).** Workflow Faktura běží na serverech GitHubu (`.github/workflows/faktura.yml`, `ubuntu-latest`) a čte tam fakturační údaje a e-mail účtu. Manifest o tom mlčel a tvrdil, že GitHub e-mail a jméno nevidí. Účel služby GitHub to teď říká česky i anglicky a slib o šifrování omezuje na hlášení. Postup sám se nemění. E-mail účtu čtou i další skripty v `.github/nastroje` (potvrzení platby, upomínka faktury, upozornění na konec období a odpovědi na hlášení); výhrada je nejmenovala a účel je zatím neuvádí. **Právník:** rozhodnout, zda je doplnit.
-5. **Verze a účinnost právních textů (výhrada právníka, NEVYŘEŠENO).** Právník chce pro změněné zásady, zpracovatelskou smlouvu a záznam o zpracování nové verze a u zásad účinnost nejméně 30 dní po vydání. Stavitel to nezměnil: zadání majitele i pravidla stavby úpravu `pravni_vydani` zakazují, razítko píše firma a kontrola vyžaduje verzi shodnou s `VERZE_DOKUMENTU` ve `vykresli_zasady.py` ze šablony. Právník výhradu zopakoval pro všechny tři dokumenty; u smlouvy žádá i lhůtu oznámení a předchozí verzi (`drive`).
-   • Proč to nejde v této větvi: číslo verze na stránkách bere generátor z `VERZE_DOKUMENTU`, ne z manifestu. Razítko s jinou verzí kontrola (`vydani_nesedi`) odmítne a u smlouvy a záznamu odmítne i samotnou změnu data. Vlastní verzi pro změnu účelů v manifestu jednoho produktu šablona neumí.
-   • **Majitel, před vydáním:** povolit změnu `pravni_vydani`, kterou zadání zakazuje.
-   • **Firma, před vydáním:** v šabloně přidat nové verze zásad, smlouvy a záznamu; u zásad a smlouvy věcné, se shrnutím změny česky i anglicky. Pak spustit generátor s novým razítkem. Při vydání 23. 12. 2026 mohou zásady i smlouva platit nejdříve od 22. 1. 2027, prakticky od 27. 1. 2027 společně s podmínkami.
-   • Samotný odklad účinnosti zásad (`posun` v `vydani()`) kontrola připouští a vyřešil by lhůtu, ne ale dvě znění pod verzí 2.9 ani smlouvu.
+## Odchylky a stav stavby (build 40)
+Kontroly z kroku 9, které potřebují příkazový řádek, stavitel nespustil. Spouští je firma po stavbě.
 
-## Otevřené výhrady právníka z buildu 25
-- **4. Úložiště v prohlížeči.** Rozepsaná zakázka (`rozpracovana-zakazka`) může obsahovat označení koncového zákazníka a popis v manifestu to neříká. Doplnění mění zásady. **Majitel:** schválit.
-- **5. Lhůta k odstoupení.** Formulář uvádí „Datum objednání předplatného“. Čl. 4 podmínek dál říká jen „ode dne jejího uzavření“, bez upřesnění, že u předplatného jde o den objednávky nebo nákupu. **Šablona:** zvážit doplnění.
+Po zkoušce s modelovými zákazníky přibyly změny vzhledu a textů, i když je zadání nechtělo. **Majitel:** vzít na vědomí, případně vrátit.
+1. **Účet → karta „Objednávka s fakturou“:** pod tlačítkem je seznam „Vaše objednávky“ (tarif, délka, číslo, datum, stav, cena). Data vracelo už dřív GET /api/objednavka, jen se nikde neukazovala. V aplikaci z Google Play je skrytý s celou kartou.
+2. **Výběr délky:** volby mají obyčejnou mezeru místo pevné, aby je našlo i psaní na klávesnici.
+3. **Úvod:** cena a zkušební doba jsou nad třemi přednostmi, ne pod nimi. Texty se nezměnily.
+4. **Výkres stěny:** šířka je napsaná i u úzkých skříněk (ukázková kuchyň: 300 mm). V náhledu je pod každou stěnou součet šířek dole a nahoře. Výpočet kusovníku se nezměnil.
+5. **Seznamy:** dlouhé názvy (materiály, hlášení, díly) se zalomí, neuseknou.
+6. **play/co_je_noveho.txt** proto popisuje body 4 a 5 místo textu z kroku 7.
+
+## Otevřené z minulých staveb
+- **Úložiště v prohlížeči (právník, build 25).** Rozepsaná zakázka (`rozpracovana-zakazka`) může obsahovat označení koncového zákazníka a popis v manifestu to neříká. Doplnění mění zásady. **Majitel:** schválit.
+- **Lhůta k odstoupení (právník, build 25).** Podmínky říkají jen „ode dne jejího uzavření“, bez upřesnění, že u předplatného jde o den objednávky nebo nákupu. **Šablona:** zvážit doplnění.
+- **Účel služby Resend (build 38).** Nezmiňuje e-maily s oznámením změn podmínek a zásad. **Majitel:** rozhodnout, zda doplnit.
+- **Účel služby GitHub (build 38).** Uvádí vystavení faktury, ne ostatní skripty v `.github/nastroje`, které čtou e-mail účtu (potvrzení platby, upomínka faktury, konec období, odpovědi na hlášení). **Právník:** rozhodnout, zda je doplnit.
 
 _Schvaluje se přes ARGA (simtegen_approve_spec) nebo na mini PC._

@@ -276,7 +276,7 @@
         {
           "jako": "A",
           "pozadavek": "POST /api/objednavka",
-          "telo": { "mesice": 1, "varianta": "standard", "cena_czk": 249,
+          "telo": { "mesice": 1, "varianta": "standard", "cena_czk": 1,
                     "fakturace": "UAT-faktura-A, Dílenská 1, Brno", "spotrebitel": false },
           "ocekavam": 409,
           "obsahuje": ["Cena se mezitím změnila"]
@@ -284,7 +284,7 @@
         {
           "jako": "A",
           "pozadavek": "POST /api/objednavka",
-          "telo": { "mesice": 1, "varianta": "tym", "cena_czk": 890,
+          "telo": { "mesice": 1, "varianta": "tym",
                     "fakturace": "UAT-faktura-A, Dílenská 1, Brno", "spotrebitel": false },
           "ocekavam": 422,
           "obsahuje": ["zatím objednat nejde"]
@@ -292,14 +292,14 @@
         {
           "jako": "A",
           "pozadavek": "POST /api/objednavka",
-          "telo": { "mesice": 1, "varianta": "solo", "cena_czk": 249,
+          "telo": { "mesice": 1, "varianta": "solo",
                     "fakturace": "UAT-faktura-A, Dílenská 1, Brno", "spotrebitel": false },
           "ocekavam": 422
         },
         {
           "jako": "A",
           "pozadavek": "POST /api/objednavka",
-          "telo": { "mesice": 1, "varianta": "premium", "cena_czk": 449,
+          "telo": { "mesice": 1, "varianta": "premium",
                     "fakturace": "UAT-faktura-A, Dílenská 1, Brno", "spotrebitel": false },
           "ocekavam": 422
         },
@@ -335,12 +335,12 @@
           "jako": "A",
           "pozadavek": "GET /api/objednavka",
           "ocekavam": 200,
-          "neobsahuje": ["Tým", "Sólo", "\"cena_czk\":249", "\"cena_czk\":1,", "\"cena_czk\":1}"]
+          "neobsahuje": ["Tým", "Sólo", "\"cena_czk\":1,", "\"cena_czk\":1}"]
         },
         {
           "jako": "A",
           "pozadavek": "POST /api/objednavka",
-          "telo": { "mesice": 1, "varianta": "standard", "cena_czk": 449,
+          "telo": { "mesice": 1, "varianta": "standard",
                     "fakturace": "UAT-faktura-A, Dílenská 1, Brno", "spotrebitel": false },
           "ocekavam": 200,
           "uloz": { "objednavka": "id" }
@@ -349,7 +349,8 @@
           "jako": "A",
           "pozadavek": "GET /api/objednavka",
           "ocekavam": 200,
-          "obsahuje": ["SimteGen Kusovník – Standard", "\"cena_czk\":449", "\"mesice\":1"]
+          "obsahuje": ["SimteGen Kusovník – Standard", "\"mesice\":1"],
+          "neobsahuje": ["\"cena_czk\":null"]
         },
         {
           "jako": "B",
@@ -725,7 +726,7 @@
         {
           "jako": "B",
           "pozadavek": "POST /api/objednavka",
-          "telo": { "mesice": 1, "varianta": "standard", "cena_czk": 449,
+          "telo": { "mesice": 1, "varianta": "standard",
                     "fakturace": "UAT-faktura-B, Dílenská 2, Brno",
                     "spotrebitel": true, "souhlas_zahajeni": true },
           "ocekavam": 200,
