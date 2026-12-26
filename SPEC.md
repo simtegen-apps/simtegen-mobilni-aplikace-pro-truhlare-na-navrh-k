@@ -119,4 +119,13 @@ Zkouška hlavního smyslu změny (udělá firma na místní kopii, změny se neu
 - Účet A — otevře své objednávky poté, co objednal účet B — neuvidí objednávku účtu B, a stejně tak účet B neuvidí objednávky, zakázky ani kusovníky účtu A.
 - Přihlášený truhlář — otevře zakázku a vygeneruje kusovník — vidí stejné díly a rozměry jako před změnou.
 
+## Odchylky a stav stavby (build 40)
+Kontroly z kroku 9, které potřebují příkazový řádek, stavitel nespustil. Spouští je firma po stavbě.
+
+## Otevřené z minulých staveb
+- **Úložiště v prohlížeči (právník, build 25).** Rozepsaná zakázka (`rozpracovana-zakazka`) může obsahovat označení koncového zákazníka a popis v manifestu to neříká. Doplnění mění zásady. **Majitel:** schválit.
+- **Lhůta k odstoupení (právník, build 25).** Podmínky říkají jen „ode dne jejího uzavření“, bez upřesnění, že u předplatného jde o den objednávky nebo nákupu. **Šablona:** zvážit doplnění.
+- **Účel služby Resend (build 38).** Nezmiňuje e-maily s oznámením změn podmínek a zásad. **Majitel:** rozhodnout, zda doplnit.
+- **Účel služby GitHub (build 38).** Uvádí vystavení faktury, ne ostatní skripty v `.github/nastroje`, které čtou e-mail účtu (potvrzení platby, upomínka faktury, konec období, odpovědi na hlášení). **Právník:** rozhodnout, zda je doplnit.
+
 _Schvaluje se přes ARGA (simtegen_approve_spec) nebo na mini PC._

@@ -32,7 +32,9 @@ s primární instancí v EU a hotová GDPR API. Pravidla:
   lhůtou (§ 1824a odst. 3) s potvrzením e-mailem; právo odstoupit zaniká až
   úplným poskytnutím služby (§ 1837 písm. a). Fakturační údaje zůstávají
   v databázi produktu (kopie e-mailem na `KONTAKT_EMAIL` z manifestu).
-  Ceník do aplikace dodá stavitel ze schválené ceny (`window.CENIK`).
+  Cenu objednávky počítá server z `web/cenik.json`, jediného místa s cenou;
+  bez ní objednávku odmítne. Řádek `window.CENIK` ve `web/index.html` je jen
+  zobrazení a SimteGen ho přepisuje spolu s ceníkem.
   **Fakturu vystaví firma sama:** o objednávce se dozví z kopie e-mailem
   a z podepsaného dotazu `/api/k-fakturaci` (jen číslo, měsíce a varianta),
   přidělí číslo a částku (ze schválené ceny) a spustí workflow
@@ -105,8 +107,8 @@ produktových tabulek, a uloží je do větve `metriky` repa šablony
 **Úvodní obrazovka je zároveň přihlášení.** Cizí návštěvník musí za deset
 sekund pochopit, co produkt dělá, co stojí a že ho zkouší zdarma (tolik
 dní, kolik dává `ZKUSEBNI_DNI` v `predplatne.js` — dnes 14);
-texty píše stavitel podle kontraktu kandidáta, cena je ze schválené
-cenotvorby (`window.CENIK`). Zobrazení se počítají anonymně
+texty píše stavitel podle kontraktu kandidáta, cena je z `web/cenik.json`
+(než se načte, z řádku `window.CENIK`). Zobrazení se počítají anonymně
 (`POST /api/navsteva`, tabulka `navstevy`: den, stránka, počet — agregát
 bez `uzivatel_id`, deklarovaný v manifestu pod `agregaty`; CI hlídá, že
 v agregátech není žádný osobní sloupec). Metriky pak vidí celý řetěz od

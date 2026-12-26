@@ -248,30 +248,25 @@
     // s CSV ze serveru — stejný důvod jako u kolize.js.
     import { TYPY_SKRINEK_EN, dilEn, hranyEn, hlaskaEn, materialEn } from "./texty-oboru.js";
 
-    // Tohle je jen ZOBRAZENÍ ceny. Závazný ceník je na serveru (cenik.js) —
-    // podle něj se počítá částka objednávky a číslo odtud slouží jen jako
-    // kontrola, že zákazník viděl totéž. Doplní se tedy obojí najednou ze
-    // SCHVÁLENÉ ceny, ve stejném kroku, ve kterém se do data-manifest.json
-    // zapíše `cena_dph`. Dokud je null, aplikace nikde neslibuje číslo,
-    // které neprošlo bránou majitele.
-    // Schváleno majitelem (build 10). `mesic` je výchozí varianta Standard;
-    // varianty a jejich texty se ukazují přesně tak, jak je majitel schválil
-    // — nic se z nich nedopočítává (jen celková částka objednávky = měsíce ×
-    // cena varianty, stejně jako na serveru v cenik.js).
+    // Tohle je jen ZOBRAZENÍ ceny tarifu Standard. Závazný ceník je
+    // web/cenik.json — podle něj počítá částku objednávky server a číslo
+    // odtud slouží jen jako kontrola, že zákazník viděl totéž. Řádek pod
+    // tímto komentářem přepisuje SimteGen při změně ceny spolu s ceníkem,
+    // proto neměňte jeho tvar.
     window.CENIK = { mesic: 449, mena: "Kč" };
     // `objednat` jako na serveru: objednat jde jen Standard (jediná varianta
     // s definovaným obsahem). Sólo a Tým zůstávají kvůli shodě se serverem
     // (cenik.js), ale nikde se neukazují — tarif, který nejde koupit, na
-    // obrazovku nepatří (DESIGN.md, Text).
+    // obrazovku nepatří (DESIGN.md, Text). Částky sem nepatří.
     window.CENIK_VARIANTY = [
-      { klic: "solo", nazev: "SimteGen Kusovník – Sólo", mesic: 249, objednat: false,
-        popis: "249 Kč za firmu a měsíc" },
-      { klic: "standard", nazev: "SimteGen Kusovník – Standard", mesic: 449, objednat: true,
-        popis: "449 Kč za firmu a měsíc; obsahuje: neomezený počet zakázek a uložených "
+      { klic: "solo", nazev: "SimteGen Kusovník – Sólo", objednat: false,
+        popis: "za firmu a měsíc" },
+      { klic: "standard", nazev: "SimteGen Kusovník – Standard", objednat: true,
+        popis: "za firmu a měsíc; obsahuje: neomezený počet zakázek a uložených "
           + "projektů, návrh a vizualizace kuchyně/skříněk v tabletu i telefonu, automatické "
           + "generování kusovníku (rozměry desek a polic) pro nářezové centrum" },
-      { klic: "tym", nazev: "SimteGen Kusovník – Tým", mesic: 890, objednat: false,
-        popis: "890 Kč za firmu a měsíc" },
+      { klic: "tym", nazev: "SimteGen Kusovník – Tým", objednat: false,
+        popis: "za firmu a měsíc" },
     ];
     window.ZKUSEBNI_DOBA = "14 dní zdarma";
     // Délka zkušební doby — stejné číslo jako ZKUSEBNI_DNI v predplatne.js,
@@ -286,7 +281,7 @@
     const esc = (text) => String(text ?? "").replace(/[&<>"']/g, (z) =>
       ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[z]));
     const cislo = celeCislo;
-    // Datum, číslo i částku píše šablona — v angličtině „9 Nov“, „0.52“, „CZK 449“.
+    // Datum, číslo i částku píše šablona — v angličtině „9 Nov“, „0.52“, „CZK 1,249“.
     const datum = (unix) => SimteGen.datum(unix);
 
     // ── Jazyk ──────────────────────────────────────────────────────────
@@ -1103,7 +1098,7 @@
           <li class="radek"><span class="hlavni"><strong>${esc(SimteGen.t(klic))}</strong></span></li>`).join("")}
         </ul>
         <p class="uvod-cena"><strong>${esc(SimteGen.t("cenik.tarif"))}</strong> ·
-          <span data-cena="doporuceni">${esc(SimteGen.kc(TARIF.mesic))}</span>
+          <span data-cena="doporuceni">${esc(SimteGen.kc(window.CENIK.mesic))}</span>
           <span data-cena-jednotka="doporuceni">${esc(SimteGen.t("cenik.jednotka"))}</span></p>
         <p class="popisek" id="uvod-zkusebni">${esc(zkusebniVeta(ZKUSEBNI_DNI))}</p>`;
       $("uvod-prihlaseni").innerHTML = `
@@ -2504,15 +2499,12 @@
     }
 
     function nastavObjednavku(cil) {
-      // Objednat jde jen varianta s definovaným obsahem (viz CENIK_VARIANTY).
-      const vybrana = () => TARIF;
       const prepocti = () => {
         const mesice = Number($("ob-mesice").value);
-        const v = vybrana();
         $("ob-vybrana").textContent = SimteGen.t("objednavka.vybrana",
-          { nazev: SimteGen.t("cenik.tarif"), cena: SimteGen.kc(v.mesic) });
+          { nazev: SimteGen.t("cenik.tarif"), cena: SimteGen.kc(window.CENIK.mesic) });
         $("ob-celkem").textContent = SimteGen.t("objednavka.celkem",
-          { cena: SimteGen.kc(mesice * v.mesic), obdobi: SimteGen.pocet(mesice, "pocet.mesic") });
+          { cena: SimteGen.kc(mesice * window.CENIK.mesic), obdobi: SimteGen.pocet(mesice, "pocet.mesic") });
       };
       prepocti();
       $("ob-mesice").addEventListener("change", prepocti);
@@ -2524,11 +2516,11 @@
         zprava.className = "hlaska";
         zprava.textContent = SimteGen.t("obecne.odesilam");
         const mesice = Number($("ob-mesice").value);
-        const varianta = vybrana();
+        // Objednat jde jen varianta s definovaným obsahem (viz CENIK_VARIANTY).
         const { ok, data } = await api("/api/objednavka", "POST", {
           mesice,
-          varianta: varianta.klic,
-          cena_czk: mesice * varianta.mesic,
+          varianta: TARIF.klic,
+          cena_czk: mesice * window.CENIK.mesic,
           fakturace: $("ob-fakturace").value,
           spotrebitel: $("ob-spotrebitel").checked,
           souhlas_zahajeni: $("ob-spotrebitel").checked && $("ob-souhlas").checked,

@@ -346,7 +346,8 @@ SimteGen.slovnik({
     "objednavka.celkem": "Celkem {cena} za {obdobi}",
     "objednavka.chyba": "Objednávka se neodeslala — zkontrolujte údaje.",
     "objednavka.prijata": "Objednávku máme, fakturu pošleme e-mailem.",
-    "objednavka.prijata_kratce": "Objednávku máme."
+    "objednavka.prijata_kratce": "Objednávku máme.",
+    "chyba.cenik_nedostupny": "Cenu se teď nepodařilo ověřit, proto jsme objednávku nepřijali. Zkuste to prosím za chvíli znovu."
   },
   "en": {
     "nav.menu": "Main menu",
@@ -688,6 +689,7 @@ SimteGen.slovnik({
     "objednavka.celkem": "Total {cena} for {obdobi}",
     "objednavka.chyba": "The order was not sent — check the details.",
     "objednavka.prijata": "Order received — the invoice comes by e-mail.",
-    "objednavka.prijata_kratce": "Order received."
+    "objednavka.prijata_kratce": "Order received.",
+    "chyba.cenik_nedostupny": "We couldn't verify the price just now, so your order was not placed. Please try again shortly."
   }
 });
