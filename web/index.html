@@ -74,6 +74,9 @@
       border-top: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; }
     button.radek:hover { background: var(--barva-list); }
     .seznam > li { display: flex; }
+    /* Název se zalomí, ne useknou: dvě kuchyně „Lipová — prodloužená…“
+       a „Lipová — původní…“ nebo dva dekory se liší až na konci. */
+    .radek .hlavni strong { white-space: normal; overflow-wrap: anywhere; }
 
     /* Ikony v navigaci a prázdných stavech: inline SVG, barvu dědí z textu. */
     .ikona-svg { width: 22px; height: 22px; display: block; flex: none; }
@@ -87,9 +90,10 @@
     .kostra-karta { height: 9rem; }
     .kostra-tabulka { height: 6rem; }
 
-    /* Úvod: hlavní věta, podvěta, tři přednosti a jeden tarif vlevo,
-       přihlášení vpravo. Bez ukázky (play.js nenašel /ukazka.json) zmizí
-       i tlačítko „Vyzkoušet ukázku“. */
+    /* Úvod: hlavní věta, podvěta, jeden tarif se zkušební dobou (na telefonu
+       vidět bez rolování) a tři přednosti vlevo, přihlášení vpravo.
+       Bez ukázky (play.js nenašel /ukazka.json) zmizí i tlačítko
+       „Vyzkoušet ukázku“. */
     #uvod-levy { display: flex; flex-direction: column; gap: var(--mezera-4); }
     #uvod-prihlaseni { display: flex; flex-direction: column; gap: var(--mezera-3); }
     .uvod-cena { color: var(--barva-inkoust); }
@@ -248,30 +252,25 @@
     // s CSV ze serveru — stejný důvod jako u kolize.js.
     import { TYPY_SKRINEK_EN, dilEn, hranyEn, hlaskaEn, materialEn } from "./texty-oboru.js";
 
-    // Tohle je jen ZOBRAZENÍ ceny. Závazný ceník je na serveru (cenik.js) —
-    // podle něj se počítá částka objednávky a číslo odtud slouží jen jako
-    // kontrola, že zákazník viděl totéž. Doplní se tedy obojí najednou ze
-    // SCHVÁLENÉ ceny, ve stejném kroku, ve kterém se do data-manifest.json
-    // zapíše `cena_dph`. Dokud je null, aplikace nikde neslibuje číslo,
-    // které neprošlo bránou majitele.
-    // Schváleno majitelem (build 10). `mesic` je výchozí varianta Standard;
-    // varianty a jejich texty se ukazují přesně tak, jak je majitel schválil
-    // — nic se z nich nedopočítává (jen celková částka objednávky = měsíce ×
-    // cena varianty, stejně jako na serveru v cenik.js).
+    // Tohle je jen ZOBRAZENÍ ceny tarifu Standard. Závazný ceník je
+    // web/cenik.json — podle něj počítá částku objednávky server a číslo
+    // odtud slouží jen jako kontrola, že zákazník viděl totéž. Řádek pod
+    // tímto komentářem přepisuje SimteGen při změně ceny spolu s ceníkem,
+    // proto neměňte jeho tvar.
     window.CENIK = { mesic: 449, mena: "Kč" };
     // `objednat` jako na serveru: objednat jde jen Standard (jediná varianta
     // s definovaným obsahem). Sólo a Tým zůstávají kvůli shodě se serverem
     // (cenik.js), ale nikde se neukazují — tarif, který nejde koupit, na
-    // obrazovku nepatří (DESIGN.md, Text).
+    // obrazovku nepatří (DESIGN.md, Text). Částky sem nepatří.
     window.CENIK_VARIANTY = [
-      { klic: "solo", nazev: "SimteGen Kusovník – Sólo", mesic: 249, objednat: false,
-        popis: "249 Kč za firmu a měsíc" },
-      { klic: "standard", nazev: "SimteGen Kusovník – Standard", mesic: 449, objednat: true,
-        popis: "449 Kč za firmu a měsíc; obsahuje: neomezený počet zakázek a uložených "
+      { klic: "solo", nazev: "SimteGen Kusovník – Sólo", objednat: false,
+        popis: "za firmu a měsíc" },
+      { klic: "standard", nazev: "SimteGen Kusovník – Standard", objednat: true,
+        popis: "za firmu a měsíc; obsahuje: neomezený počet zakázek a uložených "
           + "projektů, návrh a vizualizace kuchyně/skříněk v tabletu i telefonu, automatické "
           + "generování kusovníku (rozměry desek a polic) pro nářezové centrum" },
-      { klic: "tym", nazev: "SimteGen Kusovník – Tým", mesic: 890, objednat: false,
-        popis: "890 Kč za firmu a měsíc" },
+      { klic: "tym", nazev: "SimteGen Kusovník – Tým", objednat: false,
+        popis: "za firmu a měsíc" },
     ];
     window.ZKUSEBNI_DOBA = "14 dní zdarma";
     // Délka zkušební doby — stejné číslo jako ZKUSEBNI_DNI v predplatne.js,
@@ -286,7 +285,7 @@
     const esc = (text) => String(text ?? "").replace(/[&<>"']/g, (z) =>
       ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[z]));
     const cislo = celeCislo;
-    // Datum, číslo i částku píše šablona — v angličtině „9 Nov“, „0.52“, „CZK 449“.
+    // Datum, číslo i částku píše šablona — v angličtině „9 Nov“, „0.52“, „CZK 1,249“.
     const datum = (unix) => SimteGen.datum(unix);
 
     // ── Jazyk ──────────────────────────────────────────────────────────
@@ -555,12 +554,6 @@
       polozka.type = "button";
       polozka.className = "radek";
       polozka.innerHTML = obsahHtml;
-      // Název zakázky nebo stěny se zalomí, ne useknou: dvě kuchyně „Lipová —
-      // prodloužená…“ a „Lipová — původní…“ se liší až na konci.
-      polozka.querySelectorAll(".hlavni strong").forEach((nazev) => {
-        nazev.style.whiteSpace = "normal";
-        nazev.style.overflowWrap = "anywhere";
-      });
       // data-* háčky pro snímky do obchodu (aplikace.snimky[].kliky).
       for (const [klic, hodnota] of Object.entries(data || {})) polozka.dataset[klic] = hodnota;
       polozka.addEventListener("click", akce);
@@ -887,7 +880,9 @@
           }
         }
 
-        if (s > D / 10) {
+        // Šířku má každá skříňka, na kterou se číslo vejde (tři číslice jsou asi
+        // 1,7 výšky písma) — bez úzkých by součet řady neseděl na délku stěny.
+        if (s > pismo * 1.8) {
           c.push(`<text x="${x + s / 2}" y="${y(y1) - pismo * 0.5}" text-anchor="middle"
             font-size="${pismo}" fill="var(--barva-tuzka)">${s}</text>`);
         }
@@ -1099,13 +1094,13 @@
       $("uvod-levy").innerHTML = `
         <h2 class="titulek-velky">${esc(SimteGen.t("uvod.nadpis"))}</h2>
         <p>${esc(SimteGen.t("uvod.podnadpis"))}</p>
+        <p class="uvod-cena"><strong>${esc(SimteGen.t("cenik.tarif"))}</strong> ·
+          <span data-cena="doporuceni">${esc(SimteGen.kc(window.CENIK.mesic))}</span>
+          <span data-cena-jednotka="doporuceni">${esc(SimteGen.t("cenik.jednotka"))}</span></p>
+        <p class="popisek" id="uvod-zkusebni">${esc(zkusebniVeta(ZKUSEBNI_DNI))}</p>
         <ul class="seznam">${["uvod.bod1", "uvod.bod2", "uvod.bod3"].map((klic) => `
           <li class="radek"><span class="hlavni"><strong>${esc(SimteGen.t(klic))}</strong></span></li>`).join("")}
-        </ul>
-        <p class="uvod-cena"><strong>${esc(SimteGen.t("cenik.tarif"))}</strong> ·
-          <span data-cena="doporuceni">${esc(SimteGen.kc(TARIF.mesic))}</span>
-          <span data-cena-jednotka="doporuceni">${esc(SimteGen.t("cenik.jednotka"))}</span></p>
-        <p class="popisek" id="uvod-zkusebni">${esc(zkusebniVeta(ZKUSEBNI_DNI))}</p>`;
+        </ul>`;
       $("uvod-prihlaseni").innerHTML = `
         <div class="pole">
           <label for="email">${esc(SimteGen.t("uvod.email"))}</label>
@@ -1982,6 +1977,15 @@
     }
 
     // ── Obrazovka: náhled ──────────────────────────────────────────────
+    /** Součet šířek dolní a horní řady proti délce stěny — ať se nesčítají dohromady. */
+    function soucetRad(stena) {
+      const soucet = (horni) => String((stena.skrinky || [])
+        .filter((sk) => (sk.typ === "horni") === horni)
+        .reduce((s, sk) => s + cislo(sk.sirka_mm, 0), 0));
+      return SimteGen.t("nahled.soucet_rad",
+        { dole: soucet(false), nahore: soucet(true), delka: String(cislo(stena.delka_mm, 3600)) });
+    }
+
     function vykresliNahled() {
       const cil = $("o-nahled");
       if (!stav.dokument) { jdi("zakazky", {}, true); return; }
@@ -2009,7 +2013,8 @@
           const { kolizni, hlasky } = kontrolaSteny(stena);
           for (const h of hlasky) vsechnyHlasky.push(h);
           kusy.push(`<div class="karta vykres"><p class="stitek">${esc(stena.nazev)}</p>
-            ${nakresliPohled(stena, stav.standard, kolizni)}</div>`);
+            ${nakresliPohled(stena, stav.standard, kolizni)}
+            <p class="popisek">${esc(soucetRad(stena))}</p></div>`);
         }
         kresba = kusy.join("");
       }
@@ -2384,6 +2389,9 @@
     // Stav hlášení → klíč ve web/texty.js.
     const STAVY_HLASENI = { nove: "hlaseni.nove", vyrizuje_se: "hlaseni.resime",
       vyrizeno: "hlaseni.vyrizeno", odlozeno: "hlaseni.odlozeno" };
+    // Stav objednávky (db/migrace/0005_objednavky.sql) → klíč ve web/texty.js.
+    const STAVY_OBJEDNAVKY = { nova: "objednavka.stav_nova", fakturovana: "objednavka.stav_fakturovana",
+      zaplacena: "objednavka.stav_zaplacena", zrusena: "objednavka.stav_zrusena" };
 
     // Stupnice zbývajícího období: čtyři týdny, rysky po 7 dnech (styl.css
     // kreslí rysku po čtvrtinách), delší období stupnici jen zaplní.
@@ -2482,12 +2490,14 @@
       // Anglická stránka má popisky přeložené, ale podmínky i faktura jsou
       // česky — řekne to věta nad tlačítkem.
       // Jen tarif, který jde koupit, krátkým názvem (DESIGN.md, Text).
+      // Volby délky mají obyčejnou mezeru: s pevnou z SimteGen.pocet je nenajde
+      // psaní na klávesnici ani hlasové ovládání („12 měsíců“).
       cil.innerHTML = `
         <p class="stitek">${esc(SimteGen.t("objednavka.nadpis"))}</p>
         <p class="popisek" id="ob-vybrana"></p>
         <div class="pole"><label for="ob-mesice">${esc(SimteGen.t("objednavka.delka"))}</label>
           <select id="ob-mesice">${[1, 3, 12].map((n) =>
-            `<option value="${n}">${esc(SimteGen.pocet(n, "pocet.mesic"))}</option>`).join("")}
+            `<option value="${n}">${esc(SimteGen.pocet(n, "pocet.mesic").replace(/\s/g, " "))}</option>`).join("")}
           </select></div>
         <p class="titulek-cena" id="ob-celkem"></p>
         <div class="pole"><label for="ob-fakturace">${esc(SimteGen.t("objednavka.fakturace"))}</label>
@@ -2499,20 +2509,39 @@
           ${esc(SimteGen.t("objednavka.souhlas"))}</label>
         ${anglicky() ? `<p class="popisek">${esc(SimteGen.t("objednavka.jen_cesky"))}</p>` : ""}
         <button type="button" class="tlacitko" id="ob-poslat">${esc(SimteGen.t("objednavka.poslat"))}</button>
-        <div id="ob-zprava" aria-live="polite"></div>`;
+        <div id="ob-zprava" aria-live="polite"></div>
+        <div id="ob-seznam"></div>`;
       nastavObjednavku(cil);
+      nactiObjednavky();
+    }
+
+    // Odeslané objednávky hned pod potvrzením. Jsou uvnitř karty objednávky,
+    // takže je aplikace z Google Play schová spolu s ní.
+    async function nactiObjednavky() {
+      const seznam = $("ob-seznam");
+      const { ok, data } = await api("/api/objednavka").catch(() => ({ ok: false, data: {} }));
+      if (!seznam.isConnected) return;
+      if (!ok) {
+        seznam.innerHTML = `<p class="hlaska chyba">${esc(SimteGen.t("objednavka.chyba_seznamu"))}</p>`;
+        return;
+      }
+      seznam.innerHTML = !data.objednavky.length ? "" : `
+        <p class="stitek">${esc(SimteGen.t("objednavka.seznam"))}</p>
+        <ul class="seznam">${data.objednavky.map((o) => `
+          <li class="radek"><span class="hlavni">
+            <strong>${esc(o.varianta || SimteGen.t("cenik.tarif"))} · ${esc(SimteGen.pocet(o.mesice, "pocet.mesic"))}</strong>
+            <span>${esc(SimteGen.t("objednavka.cislo", { cislo: String(o.id) }))} · ${esc(datum(o.vytvoreno))} · ${
+              esc(STAVY_OBJEDNAVKY[o.stav] ? SimteGen.t(STAVY_OBJEDNAVKY[o.stav]) : o.stav)}</span></span>
+            <span class="vpravo">${o.cena_czk === null ? "—" : esc(SimteGen.kc(o.cena_czk))}</span></li>`).join("")}</ul>`;
     }
 
     function nastavObjednavku(cil) {
-      // Objednat jde jen varianta s definovaným obsahem (viz CENIK_VARIANTY).
-      const vybrana = () => TARIF;
       const prepocti = () => {
         const mesice = Number($("ob-mesice").value);
-        const v = vybrana();
         $("ob-vybrana").textContent = SimteGen.t("objednavka.vybrana",
-          { nazev: SimteGen.t("cenik.tarif"), cena: SimteGen.kc(v.mesic) });
+          { nazev: SimteGen.t("cenik.tarif"), cena: SimteGen.kc(window.CENIK.mesic) });
         $("ob-celkem").textContent = SimteGen.t("objednavka.celkem",
-          { cena: SimteGen.kc(mesice * v.mesic), obdobi: SimteGen.pocet(mesice, "pocet.mesic") });
+          { cena: SimteGen.kc(mesice * window.CENIK.mesic), obdobi: SimteGen.pocet(mesice, "pocet.mesic") });
       };
       prepocti();
       $("ob-mesice").addEventListener("change", prepocti);
@@ -2524,11 +2553,11 @@
         zprava.className = "hlaska";
         zprava.textContent = SimteGen.t("obecne.odesilam");
         const mesice = Number($("ob-mesice").value);
-        const varianta = vybrana();
+        // Objednat jde jen varianta s definovaným obsahem (viz CENIK_VARIANTY).
         const { ok, data } = await api("/api/objednavka", "POST", {
           mesice,
-          varianta: varianta.klic,
-          cena_czk: mesice * varianta.mesic,
+          varianta: TARIF.klic,
+          cena_czk: mesice * window.CENIK.mesic,
           fakturace: $("ob-fakturace").value,
           spotrebitel: $("ob-spotrebitel").checked,
           souhlas_zahajeni: $("ob-spotrebitel").checked && $("ob-souhlas").checked,
@@ -2541,6 +2570,7 @@
         zprava.className = "hlaska uspech";
         zprava.textContent = SimteGen.t("objednavka.prijata");
         toast(SimteGen.t("objednavka.prijata_kratce"));
+        nactiObjednavky();
       });
     }
 

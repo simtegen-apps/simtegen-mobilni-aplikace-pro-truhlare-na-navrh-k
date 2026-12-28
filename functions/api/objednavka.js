@@ -9,9 +9,10 @@ import "../../zamek.js";
 // only after 14 days; a business customer has no such window.
 //
 // The price is NOT taken from the request: it is computed from the approved
-// price list (cenik.js). What the browser sends is only checked against it,
-// so an order can never be stored — and invoiced — for an amount the
-// customer typed instead of the one they were shown.
+// price list (web/cenik.json, read by cenik.js). What the browser sends is
+// only checked against it, so an order can never be stored — and invoiced —
+// for an amount the customer typed instead of the one they were shown. No
+// price in the list, no order.
 //
 // Money still never flows through the app: the customer gets a
 // confirmation "in textual form" (the § 1824a (3) record), the operator a
@@ -23,29 +24,9 @@ import "../../zamek.js";
 // GET → the signed-in customer's own orders.
 
 import { json, ted } from "../../spolecne.js";
-import { CENIK, cenaZa, variantaZ, MIN_MESICU, MAX_MESICU } from "../../cenik.js";
+import { cenaZaMesic, variantaZ, MIN_MESICU, MAX_MESICU } from "../../cenik.js";
 
 const MAX_FAKTURACE = 600;
-const MAX_VARIANTA = 80;
-
-// Bez ceníku je `varianta` volný text z prohlížeče — a jde do e-mailu
-// provozovateli a do podkladů k faktuře. Neošetřený by tam zákazník propašoval
-// odkaz nebo zalomení řádku, kterým by dopsal vlastní „pokyn“ pod naši větu
-// a snažil se tak zařídit, aby člověk ve firmě vystavil fakturu jinak, než má.
-//
-// Proto síto, ne escapování: projdou jen písmena, číslice, mezera a pár
-// oddělovačů. Odpadne tím i to, co není vidět — značky pro směr psaní
-// a nulové mezery (jsou to formátovací znaky, ne písmena). Víc než název
-// varianty tohle pole nikdy nést nemá.
-const VARIANTA_ZAKAZANE = /[^\p{L}\p{N} .,\-_\/]/gu;
-
-function ocistiVariantu(text) {
-  return String(text ?? "")
-    .replace(VARIANTA_ZAKAZANE, " ")
-    .replace(/\s+/g, " ")
-    .trim()
-    .slice(0, MAX_VARIANTA);
-}
 
 export async function onRequestGet(context) {
   const { env, data } = context;
@@ -71,45 +52,32 @@ export async function onRequestPost(context) {
   if (!Number.isInteger(mesice) || mesice < MIN_MESICU || mesice > MAX_MESICU) {
     return json({ chyba: `Zvolte délku předplatného ${MIN_MESICU}–${MAX_MESICU} měsíců.` }, 422);
   }
-  // Se schváleným ceníkem posílá prohlížeč jen KLÍČ varianty (solo /
-  // standard / tym) a do objednávky se uloží její název z ceníku — žádný
-  // volný text od zákazníka. Bez ceníku zůstává původní volný popis.
-  const klic = telo ? telo.varianta : undefined;
-  let varianta;
-  if (CENIK) {
-    const zCeniku = variantaZ(klic);
-    if (!zCeniku) return json({ chyba: "Zvolte prosím variantu předplatného z ceníku." }, 422);
-    if (!zCeniku.objednat) {
-      return json({ chyba: `Variantu ${zCeniku.nazev} zatím objednat nejde — objednat můžete `
-        + `${variantaZ().nazev}.` }, 422);
-    }
-    varianta = zCeniku.nazev;
-  } else {
-    varianta = ocistiVariantu(klic);
+  // Prohlížeč posílá jen KLÍČ varianty (solo / standard / tym) a do
+  // objednávky se uloží její název ze serveru — žádný volný text od zákazníka.
+  const zvolena = variantaZ(telo.varianta);
+  if (!zvolena) return json({ chyba: "Zvolte prosím variantu předplatného z ceníku." }, 422);
+  if (!zvolena.objednat) {
+    return json({ chyba: `Variantu ${zvolena.nazev} zatím objednat nejde — objednat můžete `
+      + `${variantaZ().nazev}.` }, 422);
   }
+  const varianta = zvolena.nazev;
 
-  // Cenu určuje SERVER podle schváleného ceníku (cenik.js). Číslo z těla
+  // Cenu určuje SERVER podle schváleného ceníku (web/cenik.json). Číslo z těla
   // požadavku je jen kontrola, že zákazník na obrazovce viděl totéž —
   // kdyby se cena ukládala z požadavku, stačilo by ji při objednávce
   // přepsat a faktura by vyšla na cizí částku.
-  const cena = cenaZa(mesice, klic);
-  // Se schváleným ceníkem musí cena vyjít vždy: objednávka bez ní by šla
-  // na fakturu „podle domluvy“ a o částce by rozhodoval někdo jiný než ceník.
-  // Neznámá varianta a necelý počet měsíců se odmítly výš; tohle je pojistka
-  // pro případ, že se ty kontroly jednou rozejdou s cenaZa().
-  if (CENIK && cena === null) {
-    return json({ chyba: "Zvolte prosím variantu a délku předplatného z ceníku." }, 422);
-  }
-  const poslana = telo && telo.cena_czk !== null && telo.cena_czk !== undefined
+  const poslana = telo.cena_czk !== null && telo.cena_czk !== undefined
     ? Number(telo.cena_czk) : null;
   if (poslana !== null && !Number.isFinite(poslana)) {
     return json({ chyba: "Neplatný požadavek." }, 400);
   }
-  if (cena === null && poslana !== null) {
-    return json({ chyba: "Ceník zatím není zveřejněný — celkovou cenu vám potvrdíme "
-      + "e-mailem dřív, než vystavíme fakturu." }, 422);
+  const mesicne = await cenaZaMesic(env, request, zvolena);
+  if (mesicne === null) {
+    return json({ chyba: "Cenu se teď nepodařilo ověřit, proto jsme objednávku nepřijali. "
+      + "Zkuste to prosím za chvíli znovu.", kod: "cenik_nedostupny" }, 503);
   }
-  if (cena !== null && poslana !== null && Math.round(poslana) !== cena) {
+  const cena = mesice * mesicne;
+  if (poslana !== null && Math.round(poslana) !== cena) {
     return json({ chyba: "Cena se mezitím změnila. Načtěte prosím stránku znovu "
       + "a objednávku zopakujte." }, 409);
   }
@@ -135,7 +103,7 @@ export async function onRequestPost(context) {
     "INSERT INTO objednavky (uzivatel_id, mesice, varianta, cena_czk, fakturace, spotrebitel, " +
     "souhlas_zahajeni, souhlas_cas) VALUES (?, ?, ?, ?, ?, ?, ?, ?) RETURNING id, vytvoreno"
   ).bind(
-    data.uzivatel.id, mesice, varianta || null, cena,
+    data.uzivatel.id, mesice, varianta, cena,
     fakturace, spotrebitel ? 1 : 0, souhlas ? 1 : 0, souhlas ? ted() : null,
   ).first();
 
