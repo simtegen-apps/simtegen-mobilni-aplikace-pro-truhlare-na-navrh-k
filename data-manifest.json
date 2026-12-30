@@ -445,9 +445,9 @@
   "sdileci_obrazek": "og.png",
   "pravni_vydani": {
     "zasady": {
-      "verze": "2.11",
+      "verze": "2.12",
       "od": "2027-01-31",
-      "vydano": "2026-12-25",
+      "vydano": "2026-12-30",
       "drive": "2.1",
       "casti": [
         "namitka",
@@ -480,6 +480,7 @@
           "popis_en": "now also issuing and sending the invoice for an order by an automated process that runs on GitHub's servers and processes the billing details and the account's e-mail; the existing purpose is worded differently"
         }
       ],
+      "oznameno": "2.11",
       "den_oznamen": "2.10.1"
     },
     "podminky": {
@@ -528,14 +529,14 @@
       ]
     },
     "smazani": {
-      "verze": "2.7",
-      "od": "2026-12-25",
-      "vydano": "2026-12-25"
+      "verze": "2.8",
+      "od": "2026-12-30",
+      "vydano": "2026-12-30"
     },
     "zaznam": {
-      "verze": "2.5",
-      "od": "2026-12-25",
-      "vydano": "2026-12-25"
+      "verze": "2.6",
+      "od": "2026-12-30",
+      "vydano": "2026-12-30"
     }
   },
   "pravni_dorovnani": "kusovnik-bc79a92",
